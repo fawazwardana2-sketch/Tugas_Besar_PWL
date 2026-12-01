@@ -14,6 +14,8 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 });
 
+//teset hafidz
+
 Route::get('/about', function () {
     return view('about');
 });
