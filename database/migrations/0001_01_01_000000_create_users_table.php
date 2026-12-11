@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('username', 100)->unique(); // <-- Tambahan baru
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['admin', 'peminjam'])->default('peminjam'); // <-- Tambahan baru
+            $table->string('nim', 50)->nullable()->unique(); // <-- Tambahan baru
             $table->rememberToken();
             $table->timestamps();
         });
