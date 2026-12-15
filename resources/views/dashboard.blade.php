@@ -11,11 +11,11 @@
             <p class="text-sm text-slate-500 mt-1">Pantau ketersediaan stok barang dan sirkulasi peminjaman peralatan secara real-time.</p>
         </div>
 
-        <button onclick="showToast('Data statistik berhasil diperbarui!')"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-xs transition-all self-start cursor-pointer">
+        <a href="{{ route('dashboard') }}"
+           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-xs transition-all self-start">
             <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
             Refresh Data
-        </button>
+        </a>
     </div>
 
     <!-- 4 Kartu Statistik KPI (Semantic Colors & Whitespace) -->
@@ -28,8 +28,8 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
                 </span>
             </div>
-            <p class="text-3xl font-extrabold text-slate-900">45 <span class="text-base font-semibold text-slate-400">Unit</span></p>
-            <p class="text-xs text-slate-500 mt-2">3 Kategori Peralatan Terdaftar</p>
+            <p class="text-3xl font-extrabold text-slate-900">{{ $totalBarang }} <span class="text-base font-semibold text-slate-400">Unit</span></p>
+            <p class="text-xs text-slate-500 mt-2">{{ $totalKategori }} Kategori Peralatan Terdaftar</p>
         </div>
 
         <!-- Barang Tersedia (Hijau / Emerald) -->
@@ -40,7 +40,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </span>
             </div>
-            <p class="text-3xl font-extrabold text-emerald-600">38 <span class="text-base font-semibold text-emerald-600/60">Unit</span></p>
+            <p class="text-3xl font-extrabold text-emerald-600">{{ $barangTersedia }} <span class="text-base font-semibold text-emerald-600/60">Unit</span></p>
             <p class="text-xs text-slate-500 mt-2">Siap untuk diajukan peminjaman</p>
         </div>
 
@@ -52,7 +52,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </span>
             </div>
-            <p class="text-3xl font-extrabold text-amber-600">5 <span class="text-base font-semibold text-amber-600/60">Unit</span></p>
+            <p class="text-3xl font-extrabold text-amber-600">{{ $sedangDipinjam }} <span class="text-base font-semibold text-amber-600/60">Unit</span></p>
             <p class="text-xs text-slate-500 mt-2">Transaksi peminjaman aktif</p>
         </div>
 
@@ -64,9 +64,45 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                 </span>
             </div>
-            <p class="text-3xl font-extrabold text-rose-600">2 <span class="text-base font-semibold text-rose-600/60">Unit</span></p>
+            <p class="text-3xl font-extrabold text-rose-600">{{ $terlambat }} <span class="text-base font-semibold text-rose-600/60">Unit</span></p>
             <p class="text-xs text-slate-500 mt-2">Melewati tenggat pengembalian</p>
         </div>
+    </div>
+
+    <!-- Statistik Kategori Barang -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Statistik Kategori Barang</h2>
+                <p class="text-xs text-slate-500">Distribusi ketersediaan unit berdasarkan kategori inventaris.</p>
+            </div>
+            <a href="{{ route('items.index') }}" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Kelola Katalog Barang →</a>
+        </div>
+
+        @if ($categoryStats->isEmpty())
+            <p class="text-sm text-slate-500">Belum ada data barang terdaftar.</p>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                @foreach ($categoryStats as $cat)
+                    @php
+                        $pct = $cat->total_unit > 0 ? round(($cat->available_unit / $cat->total_unit) * 100) : 0;
+                    @endphp
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-sm font-bold text-slate-900">{{ $cat->category }}</span>
+                            <span class="text-xs font-mono text-slate-500">{{ $cat->jenis_count }} jenis</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-600 mb-2">
+                            <span>Tersedia: <strong>{{ $cat->available_unit }}</strong> / {{ $cat->total_unit }} unit</span>
+                            <span class="font-mono font-semibold text-blue-600">{{ $pct }}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                            <div class="h-full rounded-full bg-blue-600" style="width: {{ $pct }}%"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 
     <!-- Tabel 5 Transaksi Peminjaman Terbaru -->
@@ -76,7 +112,9 @@
                 <h2 class="text-lg font-bold text-slate-900">5 Transaksi Peminjaman Terbaru</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Daftar pengajuan terbaru yang memerlukan pemantauan status.</p>
             </div>
-            <span class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 self-start">Menampilkan 5 data terkini</span>
+            <a href="{{ route('peminjaman.index') }}" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 self-start transition-colors">
+                Lihat Semua Data →
+            </a>
         </div>
 
         <div class="overflow-x-auto">
@@ -91,51 +129,46 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">TRX-001</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900">Faisal Fajari</td>
-                        <td class="py-4 px-6 text-slate-600">Sony Alpha A7 IV</td>
-                        <td class="py-4 px-6 font-mono text-xs text-slate-500">2026-11-05</td>
-                        <td class="py-4 px-6">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/80">Dipinjam</span>
-                        </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">TRX-002</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900">Fahmi Sugiharto</td>
-                        <td class="py-4 px-6 text-slate-600">Proyektor Epson EB-X500</td>
-                        <td class="py-4 px-6 font-mono text-xs text-slate-500">2026-11-04</td>
-                        <td class="py-4 px-6">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">Pending</span>
-                        </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">TRX-003</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900">Rizal Fathan M.R</td>
-                        <td class="py-4 px-6 text-slate-600">Buku Clean Code - Martin</td>
-                        <td class="py-4 px-6 font-mono text-xs text-rose-600 font-semibold">2026-11-01</td>
-                        <td class="py-4 px-6">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">Terlambat</span>
-                        </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">TRX-004</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900">Lukman Nur Hakim</td>
-                        <td class="py-4 px-6 text-slate-600">Lensa FE 24-70mm GM</td>
-                        <td class="py-4 px-6 font-mono text-xs text-slate-500">2026-11-08</td>
-                        <td class="py-4 px-6">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">Disetujui</span>
-                        </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">TRX-005</td>
-                        <td class="py-4 px-6 font-semibold text-slate-900">Annisa Rahma</td>
-                        <td class="py-4 px-6 text-slate-600">Laser Presenter Clicker</td>
-                        <td class="py-4 px-6 font-mono text-xs text-slate-500">2026-10-25</td>
-                        <td class="py-4 px-6">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">Dikembalikan</span>
-                        </td>
-                    </tr>
+                    @forelse ($recentTransactions as $trx)
+                        @php
+                            $isOverdue = $trx->is_overdue;
+                            $badgeClass = match (true) {
+                                $isOverdue => 'bg-rose-50 text-rose-700 border-rose-200/80',
+                                $trx->status === 'borrowed' => 'bg-blue-50 text-blue-700 border-blue-200/80',
+                                $trx->status === 'pending' => 'bg-amber-50 text-amber-700 border-amber-200/80',
+                                $trx->status === 'approved' => 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+                                $trx->status === 'returned' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                                default => 'bg-slate-100 text-slate-700 border-slate-200/80',
+                            };
+                            $badgeLabel = $isOverdue ? 'Terlambat' : match ($trx->status) {
+                                'pending' => 'Pending',
+                                'approved' => 'Disetujui',
+                                'borrowed' => 'Dipinjam',
+                                'returned' => 'Dikembalikan',
+                                'rejected' => 'Ditolak',
+                                default => ucfirst($trx->status),
+                            };
+                        @endphp
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">{{ $trx->transaction_code }}</td>
+                            <td class="py-4 px-6 font-semibold text-slate-900">{{ $trx->user?->name ?? '-' }}</td>
+                            <td class="py-4 px-6 text-slate-600">{{ $trx->item?->name ?? '-' }} ({{ $trx->quantity }}x)</td>
+                            <td class="py-4 px-6 font-mono text-xs {{ $isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-500' }}">
+                                {{ $trx->due_date?->format('Y-m-d') }}
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border {{ $badgeClass }}">
+                                    {{ $badgeLabel }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-8 px-6 text-center text-sm text-slate-500">
+                                Belum ada transaksi peminjaman.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

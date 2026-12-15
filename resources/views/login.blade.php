@@ -37,19 +37,32 @@
             <p class="text-sm text-slate-500 mt-1">Masukkan kredensial akun Anda untuk melanjutkan</p>
         </div>
 
+        @if (session('success'))
+            <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-medium text-emerald-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-medium text-rose-700">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
         <!-- Form Login -->
-        <form action="/dashboard" method="GET" class="space-y-4">
+        <form action="{{ route('login.process') }}" method="POST" class="space-y-4">
+            @csrf
             <div>
                 <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email / Username</label>
-                <input type="email" required value="giya.cania@unjani.ac.id"
-                       placeholder="nama@unjani.ac.id"
+                <input type="text" name="email" required value="{{ old('email') }}"
+                       placeholder="nama@unjani.ac.id atau username"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all">
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi (Password)</label>
                 <div class="relative">
-                    <input id="password-input" type="password" required value="kelompok3unjani"
+                    <input id="password-input" type="password" name="password" required
                            placeholder="••••••••••••"
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all pr-11">
                     <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-700" title="Tampilkan/Sembunyikan Sandi">
@@ -58,23 +71,20 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Role Akun</label>
-                <select class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all">
-                    <option value="admin">Administrator (Pengelola Inventaris)</option>
-                    <option value="peminjam">Peminjam (Mahasiswa / Staf)</option>
-                </select>
-            </div>
-
             <button type="submit"
                     class="w-full mt-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm py-3 rounded-xl shadow-md shadow-blue-600/20 transition-all cursor-pointer">
                 Masuk ke Aplikasi
             </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <p class="mt-5 text-center text-xs text-slate-500">
+            Belum punya akun peminjam?
+            <a href="{{ route('register') }}" class="font-semibold text-blue-600 hover:text-blue-700">Daftar di sini</a>
+        </p>
+
+        <div class="mt-5 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>Kelompok 3 • PWL 2026</span>
-            <a href="/about" class="font-semibold text-blue-600 hover:text-blue-700">Tentang Tim →</a>
+            <a href="{{ route('about') }}" class="font-semibold text-blue-600 hover:text-blue-700">Tentang Tim →</a>
         </div>
     </div>
 
