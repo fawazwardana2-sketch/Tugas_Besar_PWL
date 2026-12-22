@@ -288,20 +288,13 @@
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($items as $item)
                     @php $available = $item->stok_tersedia > 0; @endphp
-                    <article class="group flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-xs">
-                        <div class="relative aspect-[16/10] overflow-hidden bg-zinc-100">
-                            <img src="{{ $item->image_url }}"
-                                 alt="{{ $item->nama_barang }}"
-                                 loading="lazy"
-                                 class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]">
-                            <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md border border-zinc-200/80 bg-white/95 px-2 py-0.5 text-xs font-medium text-zinc-800 backdrop-blur-sm">
+                    <article class="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-xs">
+                        <div class="flex flex-1 flex-col p-4">
+                            <span class="inline-flex w-fit items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-800">
                                 <span class="h-1.5 w-1.5 rounded-full {{ $available ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
                                 {{ $available ? 'Tersedia' : 'Habis' }}
                             </span>
-                        </div>
-
-                        <div class="flex flex-1 flex-col justify-between p-4">
-                            <div>
+                            <div class="mb-4 mt-3">
                                 <div class="flex items-baseline justify-between gap-2">
                                     <h2 class="truncate text-sm font-semibold text-zinc-900">
                                         {{ $item->nama_barang }}
@@ -313,7 +306,7 @@
                                 </p>
                             </div>
 
-                            <div class="mt-4 flex items-center justify-between gap-3 border-t border-zinc-100 pt-3">
+                            <div class="mt-auto flex items-center justify-between gap-3 border-t border-zinc-100 pt-3">
                                 <p class="tabular-nums">
                                     <span class="text-sm font-bold text-zinc-900">{{ $item->stok_tersedia }}</span>
                                     <span class="text-xs text-zinc-500">/ {{ $item->stok_total }} tersedia</span>
