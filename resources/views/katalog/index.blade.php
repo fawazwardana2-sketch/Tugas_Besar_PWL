@@ -89,12 +89,12 @@
                             </thead>
                             <tbody class="divide-y divide-zinc-100">
                                 @forelse ($previewItems as $pItem)
-                                    @php $pAvail = $pItem->available_stock > 0; @endphp
+                                    @php $pAvail = $pItem->stok_tersedia > 0; @endphp
                                     <tr class="transition hover:bg-zinc-50/70">
-                                        <td class="whitespace-nowrap px-5 py-3 font-mono text-xs font-medium text-zinc-600">{{ $pItem->code }}</td>
-                                        <td class="whitespace-nowrap px-5 py-3 font-medium text-zinc-900">{{ $pItem->name }}</td>
-                                        <td class="whitespace-nowrap px-5 py-3 text-xs text-zinc-500">{{ $pItem->category }}</td>
-                                        <td class="whitespace-nowrap px-5 py-3 text-center font-medium tabular-nums text-zinc-700">{{ $pItem->available_stock }} / {{ $pItem->total_stock }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3 font-mono text-xs font-medium text-zinc-600">{{ $pItem->kode_barang }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3 font-medium text-zinc-900">{{ $pItem->nama_barang }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3 text-xs text-zinc-500">{{ $pItem->kategori }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3 text-center font-medium tabular-nums text-zinc-700">{{ $pItem->stok_tersedia }} / {{ $pItem->stok_total }}</td>
                                         <td class="whitespace-nowrap px-5 py-3 text-center">
                                             <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
                                                 <span class="h-1.5 w-1.5 rounded-full {{ $pAvail ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
@@ -136,7 +136,7 @@
                                     @php $pct = $cat->total_unit > 0 ? round(($cat->available_unit / $cat->total_unit) * 100) : 0; @endphp
                                     <div class="rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
                                         <div class="flex items-center justify-between">
-                                            <p class="text-sm font-semibold text-zinc-900">{{ $cat->category }}</p>
+                                            <p class="text-sm font-semibold text-zinc-900">{{ $cat->kategori }}</p>
                                             <span class="font-mono text-xs text-zinc-500">{{ $cat->jenis_count }} jenis</span>
                                         </div>
                                         <div class="mt-3 flex items-center justify-between text-xs text-zinc-600">
@@ -287,11 +287,11 @@
         @else
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($items as $item)
-                    @php $available = $item->available_stock > 0; @endphp
+                    @php $available = $item->stok_tersedia > 0; @endphp
                     <article class="group flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-xs">
                         <div class="relative aspect-[16/10] overflow-hidden bg-zinc-100">
                             <img src="{{ $item->image_url }}"
-                                 alt="{{ $item->name }}"
+                                 alt="{{ $item->nama_barang }}"
                                  loading="lazy"
                                  class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]">
                             <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md border border-zinc-200/80 bg-white/95 px-2 py-0.5 text-xs font-medium text-zinc-800 backdrop-blur-sm">
@@ -304,19 +304,19 @@
                             <div>
                                 <div class="flex items-baseline justify-between gap-2">
                                     <h2 class="truncate text-sm font-semibold text-zinc-900">
-                                        {{ $item->name }}
+                                        {{ $item->nama_barang }}
                                     </h2>
-                                    <span class="shrink-0 font-mono text-[11px] text-zinc-500">{{ $item->code }}</span>
+                                    <span class="shrink-0 font-mono text-[11px] text-zinc-500">{{ $item->kode_barang }}</span>
                                 </div>
                                 <p class="mt-1 text-xs text-zinc-500">
-                                    {{ $item->category }} &middot; Total {{ $item->total_stock }} unit
+                                    {{ $item->kategori }} &middot; Total {{ $item->stok_total }} unit
                                 </p>
                             </div>
 
                             <div class="mt-4 flex items-center justify-between gap-3 border-t border-zinc-100 pt-3">
                                 <p class="tabular-nums">
-                                    <span class="text-sm font-bold text-zinc-900">{{ $item->available_stock }}</span>
-                                    <span class="text-xs text-zinc-500">/ {{ $item->total_stock }} tersedia</span>
+                                    <span class="text-sm font-bold text-zinc-900">{{ $item->stok_tersedia }}</span>
+                                    <span class="text-xs text-zinc-500">/ {{ $item->stok_total }} tersedia</span>
                                 </p>
 
                                 @if ($available)

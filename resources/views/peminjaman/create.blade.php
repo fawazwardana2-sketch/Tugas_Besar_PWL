@@ -45,13 +45,13 @@
                             @php $chosenItem = old('item_id', $selectedItemId); @endphp
                             @foreach ($items as $item)
                                 <option value="{{ $item->id }}"
-                                        data-name="{{ $item->name }}"
-                                        data-code="{{ $item->code }}"
-                                        data-category="{{ $item->category }}"
-                                        data-stock="{{ $item->available_stock }}"
+                                        data-name="{{ $item->nama_barang }}"
+                                        data-code="{{ $item->kode_barang }}"
+                                        data-category="{{ $item->kategori }}"
+                                        data-stock="{{ $item->stok_tersedia }}"
                                         @selected((string) $chosenItem === (string) $item->id)
-                                        @disabled($item->available_stock <= 0)>
-                                    [{{ $item->available_stock > 0 ? 'Tersedia ' . $item->available_stock : 'Habis' }}] {{ $item->name }} ({{ $item->code }}) — {{ $item->category }}
+                                        @disabled($item->stok_tersedia <= 0)>
+                                    [{{ $item->stok_tersedia > 0 ? 'Tersedia ' . $item->stok_tersedia : 'Habis' }}] {{ $item->nama_barang }} ({{ $item->kode_barang }}) — {{ $item->kategori }}
                                 </option>
                             @endforeach
                         </select>

@@ -4,25 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Item extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
-        'code',
-        'name',
-        'category',
-        'total_stock',
-        'available_stock',
+        'kode_barang',
+        'nama_barang',
+        'kategori',
+        'stok_total',
+        'stok_tersedia',
+        'kondisi',
+        'deskripsi',
     ];
 
     protected $appends = ['image_url'];
 
     public function getImageUrlAttribute(): string
     {
-        return self::resolveImageUrl($this->code, $this->name, $this->category);
+        return self::resolveImageUrl($this->kode_barang, $this->nama_barang, $this->kategori);
     }
 
     public static function resolveImageUrl(?string $code, ?string $name = null, ?string $category = null): string

@@ -20,28 +20,28 @@ class KatalogController extends Controller
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
-                $sub->where('code', 'like', "%{$q}%")
-                    ->orWhere('name', 'like', "%{$q}%")
-                    ->orWhere('category', 'like', "%{$q}%");
+                $sub->where('kode_barang', 'like', "%{$q}%")
+                    ->orWhere('nama_barang', 'like', "%{$q}%")
+                    ->orWhere('kategori', 'like', "%{$q}%");
             });
         }
 
         if ($kategori !== '') {
-            $query->where('category', $kategori);
+            $query->where('kategori', $kategori);
         }
 
         if ($status === 'Tersedia') {
-            $query->where('available_stock', '>', 0);
+            $query->where('stok_tersedia', '>', 0);
         }
 
-        $items = $query->orderBy('category')->orderBy('name')->get();
-        $categories = Item::distinct()->orderBy('category')->pluck('category');
+        $items = $query->orderBy('kategori')->orderBy('nama_barang')->get();
+        $categories = Item::distinct()->orderBy('kategori')->pluck('kategori');
         $totalItems = Item::count();
-        $totalAvailable = (int) Item::sum('available_stock');
+        $totalAvailable = (int) Item::sum('stok_tersedia');
 
-        $previewItems = Item::orderBy('category')->orderBy('name')->take(5)->get();
-        $categorySummary = Item::selectRaw('category, COUNT(*) as jenis_count, SUM(total_stock) as total_unit, SUM(available_stock) as available_unit')
-            ->groupBy('category')
+        $previewItems = $items->take(5);
+        $categorySummary = Item::selectRaw('kategori, COUNT(*) as jenis_count, SUM(stok_total) as total_unit, SUM(stok_tersedia) as available_unit')
+            ->groupBy('kategori')
             ->orderByDesc('total_unit')
             ->get();
         $flowStats = [

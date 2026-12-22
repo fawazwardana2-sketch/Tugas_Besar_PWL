@@ -151,7 +151,7 @@
                         @endphp
                         <div class="rounded-xl border border-zinc-200 bg-zinc-50/50 p-4">
                             <div class="mb-1.5 flex items-center justify-between">
-                                <span class="text-sm font-semibold text-zinc-900">{{ $cat->category }}</span>
+                                <span class="text-sm font-semibold text-zinc-900">{{ $cat->kategori }}</span>
                                 <span class="font-mono text-xs text-zinc-500">{{ $cat->jenis_count }} jenis</span>
                             </div>
                             <div class="mb-2 flex items-center justify-between text-xs text-zinc-600">
@@ -218,8 +218,8 @@
                                     <p class="text-xs text-zinc-500">{{ $trx->user?->email ?? '-' }}</p>
                                 </td>
                                 <td class="px-6 py-3.5">
-                                    <p class="font-medium text-zinc-900">{{ $trx->item?->name ?? '-' }}</p>
-                                    <p class="text-xs text-zinc-500">{{ $trx->quantity }} unit &middot; {{ $trx->item?->category ?? '-' }}</p>
+                                    <p class="font-medium text-zinc-900">{{ $trx->item?->nama_barang ?? '-' }}</p>
+                                    <p class="text-xs text-zinc-500">{{ $trx->quantity }} unit &middot; {{ $trx->item?->kategori ?? '-' }}</p>
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-3.5 font-mono text-xs tabular-nums {{ $isOverdue ? 'font-semibold text-rose-600' : 'text-zinc-600' }}">
                                     {{ $trx->due_date?->format('d/m/Y') }}
@@ -262,12 +262,12 @@
                     @foreach ($lowStockItems as $item)
                         <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/50 p-4">
                             <div class="min-w-0">
-                                <p class="truncate font-semibold text-zinc-900">{{ $item->name }}</p>
-                                <p class="mt-0.5 font-mono text-xs text-zinc-500">{{ $item->code }} &middot; {{ $item->category }}</p>
+                                <p class="truncate font-semibold text-zinc-900">{{ $item->nama_barang }}</p>
+                                <p class="mt-0.5 font-mono text-xs text-zinc-500">{{ $item->kode_barang }} &middot; {{ $item->kategori }}</p>
                             </div>
                             <span class="ml-3 shrink-0 inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-zinc-700">
-                                <span class="h-1.5 w-1.5 rounded-full {{ $item->available_stock === 0 ? 'bg-rose-500' : 'bg-amber-500' }}"></span>
-                                {{ $item->available_stock }}/{{ $item->total_stock }}
+                                <span class="h-1.5 w-1.5 rounded-full {{ $item->stok_tersedia === 0 ? 'bg-rose-500' : 'bg-amber-500' }}"></span>
+                                {{ $item->stok_tersedia }}/{{ $item->stok_total }}
                             </span>
                         </div>
                     @endforeach
@@ -356,10 +356,10 @@
                             @endphp
                             <div class="flex flex-col gap-3 px-6 py-4 transition hover:bg-zinc-50/70 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="flex items-center gap-4">
-                                    <img src="{{ $trx->item?->image_url ?? asset('images/items/hero-equip.jpg') }}" alt="{{ $trx->item?->name }}" class="h-12 w-16 rounded-lg border border-zinc-200 object-cover bg-zinc-100 shrink-0">
+                                    <img src="{{ $trx->item?->image_url ?? asset('images/items/hero-equip.jpg') }}" alt="{{ $trx->item?->nama_barang }}" class="h-12 w-16 rounded-lg border border-zinc-200 object-cover bg-zinc-100 shrink-0">
                                     <div>
                                         <p class="font-mono text-xs text-zinc-500">{{ $trx->transaction_code }}</p>
-                                        <p class="font-semibold text-zinc-900">{{ $trx->item?->name ?? '-' }} <span class="font-normal text-zinc-500">({{ $trx->quantity }} unit)</span></p>
+                                        <p class="font-semibold text-zinc-900">{{ $trx->item?->nama_barang ?? '-' }} <span class="font-normal text-zinc-500">({{ $trx->quantity }} unit)</span></p>
                                         <p class="text-xs tabular-nums text-zinc-500">{{ $trx->borrow_date?->format('d/m/Y') }} &ndash; {{ $trx->due_date?->format('d/m/Y') }}</p>
                                     </div>
                                 </div>

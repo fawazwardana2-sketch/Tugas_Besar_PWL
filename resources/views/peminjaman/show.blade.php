@@ -75,8 +75,8 @@
                     <tbody class="divide-y divide-zinc-100">
                         <tr>
                             <td class="px-4 py-4">
-                                <p class="font-semibold text-zinc-900">{{ $peminjaman->item?->name ?? '-' }}</p>
-                                <p class="font-mono text-xs text-zinc-500">{{ $peminjaman->item?->code ?? '-' }} &middot; {{ $peminjaman->item?->category ?? '-' }}</p>
+                                <p class="font-semibold text-zinc-900">{{ $peminjaman->item?->nama_barang ?? '-' }}</p>
+                                <p class="font-mono text-xs text-zinc-500">{{ $peminjaman->item?->kode_barang ?? '-' }} &middot; {{ $peminjaman->item?->kategori ?? '-' }}</p>
                             </td>
                             <td class="px-4 py-4 text-xs tabular-nums text-zinc-600">
                                 {{ $peminjaman->borrow_date?->format('d/m/Y') }} &ndash; {{ $peminjaman->due_date?->format('d/m/Y') }}

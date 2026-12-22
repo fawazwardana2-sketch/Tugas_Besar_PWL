@@ -96,8 +96,8 @@
                                     <p class="text-[11px] text-zinc-500">{{ $trx->user?->email ?? '-' }}</p>
                                 </td>
                                 <td class="px-5 py-3.5">
-                                    <p class="font-semibold text-zinc-900">{{ $trx->item?->name ?? '-' }}</p>
-                                    <p class="text-[11px] text-zinc-500">{{ $trx->item?->category ?? '-' }}</p>
+                                    <p class="font-semibold text-zinc-900">{{ $trx->item?->nama_barang ?? '-' }}</p>
+                                    <p class="text-[11px] text-zinc-500">{{ $trx->item?->kategori ?? '-' }}</p>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-zinc-600">
                                     <div>{{ $trx->borrow_date?->format('d/m/Y') }}</div>
@@ -284,7 +284,7 @@
                         @endphp
                         <div class="flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-zinc-300 hover:shadow-sm sm:flex-row">
                             <div class="relative aspect-[16/10] shrink-0 overflow-hidden bg-zinc-100 sm:aspect-auto sm:w-48">
-                                <img src="{{ $trx->item?->image_url ?? asset('images/items/hero-equip.jpg') }}" alt="{{ $trx->item?->name }}" class="h-full w-full object-cover">
+                                <img src="{{ $trx->item?->image_url ?? asset('images/items/hero-equip.jpg') }}" alt="{{ $trx->item?->nama_barang }}" class="h-full w-full object-cover">
                             </div>
 
                             <div class="flex flex-1 flex-col justify-between p-5">
@@ -292,7 +292,7 @@
                                     <div class="flex items-start justify-between gap-2">
                                         <div>
                                             <p class="font-mono text-xs text-zinc-500">{{ $trx->transaction_code }}</p>
-                                            <h3 class="text-base font-semibold text-zinc-900">{{ $trx->item?->name ?? '-' }}</h3>
+                                            <h3 class="text-base font-semibold text-zinc-900">{{ $trx->item?->nama_barang ?? '-' }}</h3>
                                         </div>
                                         <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
                                             <span class="h-1.5 w-1.5 rounded-full {{ $dotClass }}"></span>
@@ -301,7 +301,7 @@
                                     </div>
 
                                     <p class="mt-1 text-xs text-zinc-500">
-                                        {{ $trx->item?->category ?? '-' }} &middot; <span class="font-medium text-zinc-700">{{ $trx->quantity }} unit</span>
+                                        {{ $trx->item?->kategori ?? '-' }} &middot; <span class="font-medium text-zinc-700">{{ $trx->quantity }} unit</span>
                                     </p>
 
                                     <p class="mt-3 text-xs tabular-nums {{ $isOverdue ? 'font-semibold text-rose-600' : 'text-zinc-600' }}">
