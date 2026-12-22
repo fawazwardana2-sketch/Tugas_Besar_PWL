@@ -31,6 +31,16 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isPeminjam(): bool
+    {
+        return $this->role !== 'admin';
+    }
+
     public function borrowings()
     {
         return $this->hasMany(Peminjaman::class);

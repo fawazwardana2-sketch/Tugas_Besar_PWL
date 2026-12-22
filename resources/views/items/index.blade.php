@@ -1,210 +1,206 @@
-@extends('layouts.app')
+@extends(auth()->user()->isAdmin() ? 'layouts.app' : 'layouts.guest')
 
-@section('title', 'Data & Katalog Barang — EquipLend')
-@section('breadcrumb', 'Inventaris / Data Barang')
+@section('title', 'Data Barang')
+@section('page-title', 'Data Barang')
+@section('page-subtitle', 'Kelola inventaris peralatan, kategori, dan ketersediaan stok')
 
 @section('content')
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Katalog & Data Barang</h1>
-            <p class="text-sm text-slate-500 mt-1">Cek ketersediaan stok peralatan dan kelola inventaris EquipLend.</p>
-        </div>
-
-        @if (Auth::user()->role === 'admin')
-            <button type="button" onclick="openAddItemModal()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all self-start cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                Tambah Barang
-            </button>
-        @else
-            <a href="{{ route('peminjaman.index') }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all self-start">
-                Ajukan Peminjaman →
-            </a>
+    <div class="{{ auth()->user()->isAdmin() ? '' : 'mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8' }}">
+        @if (!auth()->user()->isAdmin())
+            <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Katalog &amp; Data Barang</h1>
+                    <p class="mt-1 text-sm text-zinc-500">Daftar inventaris dan ketersediaan stok terbaru.</p>
+                </div>
+                <a href="{{ route('peminjaman.create') }}" class="inline-flex w-fit items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">
+                    Ajukan Peminjaman
+                </a>
+            </div>
         @endif
-    </div>
 
-    <!-- Filter & Pencarian -->
-    <form method="GET" action="{{ route('items.index') }}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs mb-6 flex flex-col sm:flex-row gap-3">
-        <input type="text" name="search" value="{{ request('search') }}"
-               placeholder="Cari kode barang, nama, atau kategori..."
-               class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+        <div class="rounded-2xl border border-zinc-200 bg-white shadow-sm">
+            <div class="flex flex-col gap-3 border-b border-zinc-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+                <form method="GET" action="{{ route('items.index') }}" class="flex flex-1 flex-wrap gap-2 lg:max-w-xl">
+                    <input type="text" name="search" value="{{ request('search') }}"
+                           placeholder="Cari kode barang, nama, atau kategori..."
+                           class="min-w-[200px] flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-sm text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/15">
+                    <select name="category"
+                            class="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/15">
+                        <option value="">Semua Kategori</option>
+                        @foreach ($categories as $cat)
+                            <option value="{{ $cat }}" @selected(request('category') === $cat)>{{ $cat }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50">Filter</button>
+                    @if (request()->filled('search') || request()->filled('category'))
+                        <a href="{{ route('items.index') }}" class="rounded-xl px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-700">Reset</a>
+                    @endif
+                </form>
 
-        <select name="category"
-                class="sm:w-52 px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
-            <option value="">Semua Kategori</option>
-            @foreach ($categories as $cat)
-                <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
-            @endforeach
-        </select>
+                @if (auth()->user()->isAdmin())
+                    <button type="button" onclick="openModal('add-item-modal')"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Tambah Barang
+                    </button>
+                @endif
+            </div>
 
-        <button type="submit"
-                class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors cursor-pointer">
-            Filter
-        </button>
-
-        @if (request()->filled('search') || request()->filled('category'))
-            <a href="{{ route('items.index') }}"
-               class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm text-center">
-                Reset
-            </a>
-        @endif
-    </form>
-
-    <!-- Tabel Katalog Barang -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        <th class="py-3.5 px-6">Kode</th>
-                        <th class="py-3.5 px-6">Nama Barang</th>
-                        <th class="py-3.5 px-6">Kategori</th>
-                        <th class="py-3.5 px-6">Stok Total</th>
-                        <th class="py-3.5 px-6">Tersedia</th>
-                        <th class="py-3.5 px-6">Status</th>
-                        @if (Auth::user()->role === 'admin')
-                            <th class="py-3.5 px-6 text-right">Aksi</th>
-                        @endif
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
-                    @forelse ($items as $item)
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">{{ $item->code }}</td>
-                            <td class="py-4 px-6 font-semibold text-slate-900">{{ $item->name }}</td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">
-                                    {{ $item->category }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-6 font-mono text-xs text-slate-600">{{ $item->total_stock }} Unit</td>
-                            <td class="py-4 px-6 font-mono text-xs font-bold {{ $item->available_stock > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
-                                {{ $item->available_stock }} Unit
-                            </td>
-                            <td class="py-4 px-6">
-                                @if ($item->available_stock > 0)
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">Tersedia</span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">Habis</span>
-                                @endif
-                            </td>
-                            @if (Auth::user()->role === 'admin')
-                                <td class="py-4 px-6 text-right whitespace-nowrap space-x-2">
-                                    <button type="button"
-                                            onclick='openEditItemModal(@json($item))'
-                                            class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
-                                        Edit
-                                    </button>
-                                    <form action="{{ route('items.destroy', $item) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Hapus barang {{ $item->name }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </td>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-zinc-100 text-left text-sm">
+                    <thead class="bg-zinc-50/80 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                        <tr>
+                            <th class="px-6 py-3">Kode</th>
+                            <th class="px-6 py-3">Barang</th>
+                            <th class="px-6 py-3">Kategori</th>
+                            <th class="px-6 py-3 text-center">Stok Total</th>
+                            <th class="px-6 py-3 text-center">Tersedia</th>
+                            <th class="px-6 py-3 text-center">Status</th>
+                            @if (auth()->user()->isAdmin())
+                                <th class="px-6 py-3 text-right">Aksi</th>
                             @endif
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="{{ Auth::user()->role === 'admin' ? 7 : 6 }}" class="py-10 px-6 text-center text-sm text-slate-500">
-                                Tidak ada data barang yang sesuai filter.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        @forelse ($items as $item)
+                            <tr class="transition hover:bg-zinc-50/70">
+                                <td class="whitespace-nowrap px-6 py-3.5">
+                                    <span class="rounded-lg bg-zinc-100 px-2.5 py-1 font-mono text-xs font-semibold text-zinc-800">{{ $item->code }}</span>
+                                </td>
+                                <td class="whitespace-nowrap px-6 py-3.5">
+                                    <div class="flex items-center gap-3">
+                                        <img src="{{ $item->image_url }}" alt="{{ $item->name }}" class="h-10 w-14 shrink-0 rounded-lg border border-zinc-200 bg-zinc-100 object-cover">
+                                        <p class="font-semibold text-zinc-900">{{ $item->name }}</p>
+                                    </div>
+                                </td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-zinc-600">{{ $item->category }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-center tabular-nums text-zinc-700">{{ $item->total_stock }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-center font-bold tabular-nums text-zinc-900">{{ $item->available_stock }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-center">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
+                                        <span class="h-1.5 w-1.5 rounded-full {{ $item->available_stock > 0 ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                                        {{ $item->available_stock > 0 ? 'Tersedia' : 'Habis' }}
+                                    </span>
+                                </td>
+                                @if (auth()->user()->isAdmin())
+                                    <td class="whitespace-nowrap px-6 py-3.5 text-right">
+                                        <div class="inline-flex items-center gap-2">
+                                            <button type="button" onclick='openEditItemModal(@json($item))'
+                                                    class="rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-200">
+                                                Edit
+                                            </button>
+                                            <form action="{{ route('items.destroy', $item) }}" method="POST"
+                                                  onsubmit="return confirm('Yakin ingin menghapus barang {{ addslashes($item->name) }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                @endif
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="{{ auth()->user()->isAdmin() ? 7 : 6 }}" class="px-6 py-10 text-center text-sm text-zinc-500">
+                                    Tidak ada data barang ditemukan.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    @if (Auth::user()->role === 'admin')
+    @if (auth()->user()->isAdmin())
         <!-- Modal Tambah Barang -->
-        <div id="add-item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold text-slate-900">Tambah Barang Baru</h3>
-                    <button type="button" onclick="closeModal('add-item-modal')" class="text-slate-400 hover:text-slate-600 text-xl leading-none cursor-pointer">&times;</button>
+        <div id="add-item-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-lg font-bold tracking-tight text-zinc-900">Tambah Barang Baru</h3>
+                    <button type="button" onclick="closeModal('add-item-modal')" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">&times;</button>
                 </div>
                 <form action="{{ route('items.store') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kode Barang</label>
+                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kode Barang</label>
                         <input type="text" name="code" required placeholder="Contoh: EQ-CAM-03"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600">
+                               class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Barang</label>
+                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Nama Barang</label>
                         <input type="text" name="name" required placeholder="Contoh: Tripod Manfrotto"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                               class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
+                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kategori</label>
                         <input type="text" name="category" required placeholder="Fotografi / Alat Kantor / Buku"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                               class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Total Stok</label>
+                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Total Stok</label>
                             <input type="number" name="total_stock" min="0" required value="1"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                                   class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Stok Tersedia</label>
+                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Stok Tersedia</label>
                             <input type="number" name="available_stock" min="0" placeholder="Otomatis"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                                   class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="closeModal('add-item-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-sm font-semibold text-white cursor-pointer">Simpan Barang</button>
+                    <div class="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+                        <button type="button" onclick="closeModal('add-item-modal')" class="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+                        <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Simpan Barang</button>
                     </div>
                 </form>
             </div>
         </div>
 
         <!-- Modal Edit Barang -->
-        <div id="edit-item-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold text-slate-900">Edit Data Barang</h3>
-                    <button type="button" onclick="closeModal('edit-item-modal')" class="text-slate-400 hover:text-slate-600 text-xl leading-none cursor-pointer">&times;</button>
+        <div id="edit-item-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+                <div class="mb-4 flex items-center justify-between">
+                    <h3 class="text-lg font-bold tracking-tight text-zinc-900">Edit Data Barang</h3>
+                    <button type="button" onclick="closeModal('edit-item-modal')" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">&times;</button>
                 </div>
                 <form id="edit-item-form" method="POST" class="space-y-4">
                     @csrf
                     @method('PUT')
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kode Barang</label>
+                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kode Barang</label>
                         <input id="edit-code" type="text" name="code" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600">
+                               class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Barang</label>
+                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Nama Barang</label>
                         <input id="edit-name" type="text" name="name" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                               class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
+                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kategori</label>
                         <input id="edit-category" type="text" name="category" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                               class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Total Stok</label>
+                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Total Stok</label>
                             <input id="edit-total-stock" type="number" name="total_stock" min="0" required
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                                   class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Stok Tersedia</label>
+                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Stok Tersedia</label>
                             <input id="edit-available-stock" type="number" name="available_stock" min="0" required
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                                   class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" onclick="closeModal('edit-item-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 cursor-pointer">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-sm font-semibold text-white cursor-pointer">Perbarui</button>
+                    <div class="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+                        <button type="button" onclick="closeModal('edit-item-modal')" class="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
+                        <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Perbarui</button>
                     </div>
                 </form>
             </div>
@@ -214,8 +210,11 @@
 
 @push('scripts')
 <script>
-    function openAddItemModal() {
-        document.getElementById('add-item-modal').classList.remove('hidden');
+    function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
     }
     function openEditItemModal(item) {
         document.getElementById('edit-item-form').action = '/items/' + item.id;
@@ -224,10 +223,7 @@
         document.getElementById('edit-category').value = item.category;
         document.getElementById('edit-total-stock').value = item.total_stock;
         document.getElementById('edit-available-stock').value = item.available_stock;
-        document.getElementById('edit-item-modal').classList.remove('hidden');
-    }
-    function closeModal(id) {
-        document.getElementById(id).classList.add('hidden');
+        openModal('edit-item-modal');
     }
 </script>
 @endpush

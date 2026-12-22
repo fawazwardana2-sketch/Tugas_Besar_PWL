@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\Peminjaman;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,24 +14,39 @@ class PeminjamanController extends Controller
 {
     public function index(Request $request)
     {
+        $user = Auth::user();
+        $baseQuery = Peminjaman::query();
+
+        if (!$user->isAdmin()) {
+            $baseQuery->where('user_id', $user->id);
+        }
+
+        $summary = [
+            'total' => (clone $baseQuery)->count(),
+            'pending' => (clone $baseQuery)->where('status', 'pending')->count(),
+            'active' => (clone $baseQuery)->whereIn('status', ['approved', 'borrowed'])->count(),
+            'overdue' => (clone $baseQuery)->where('status', 'borrowed')->whereDate('due_date', '<', today())->count(),
+            'returned' => (clone $baseQuery)->where('status', 'returned')->count(),
+        ];
+
         $query = Peminjaman::with(['user', 'item']);
 
-        if (Auth::user()->role !== 'admin') {
-            $query->where('user_id', Auth::id());
+        if (!$user->isAdmin()) {
+            $query->where('user_id', $user->id);
         }
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
                 $q->where('transaction_code', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                         ->orWhere('nim', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('item', function ($iq) use ($search) {
-                      $iq->where('name', 'like', "%{$search}%")
-                         ->orWhere('category', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('nim', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('item', function ($iq) use ($search) {
+                        $iq->where('name', 'like', "%{$search}%")
+                            ->orWhere('category', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -46,26 +62,47 @@ class PeminjamanController extends Controller
         $borrowings = $query->latest()->get();
         $availableItems = Item::where('available_stock', '>', 0)->orderBy('name')->get();
 
-        return view('peminjaman.index', compact('borrowings', 'availableItems'));
+        return view('peminjaman.index', compact('borrowings', 'availableItems', 'summary'));
+    }
+
+    public function create(Request $request)
+    {
+        $items = Item::orderBy('category')->orderBy('name')->get();
+        $users = Auth::user()->isAdmin() ? User::orderBy('name')->get() : collect();
+        $selectedItemId = $request->query('item_id');
+        $borrowDate = $request->query('borrow_date', date('Y-m-d'));
+        $dueDate = $request->query('due_date', date('Y-m-d', strtotime('+3 days')));
+
+        return view('peminjaman.create', compact('items', 'users', 'selectedItemId', 'borrowDate', 'dueDate'));
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
+        $rules = [
             'item_id' => ['required', 'exists:items,id'],
             'quantity' => ['required', 'integer', 'min:1'],
             'borrow_date' => ['required', 'date'],
             'due_date' => ['required', 'date', 'after_or_equal:borrow_date'],
-        ]);
+        ];
+
+        if (Auth::user()->isAdmin()) {
+            $rules['user_id'] = ['nullable', 'exists:users,id'];
+        }
+
+        $data = $request->validate($rules);
 
         $item = Item::findOrFail($data['item_id']);
         if ($item->available_stock < $data['quantity']) {
             return back()->withInput()->with('error', "Stok tersedia untuk {$item->name} hanya {$item->available_stock} unit.");
         }
 
-        Peminjaman::create([
+        $borrowerId = (Auth::user()->isAdmin() && !empty($data['user_id']))
+            ? (int) $data['user_id']
+            : Auth::id();
+
+        $peminjaman = Peminjaman::create([
             'transaction_code' => 'TRX-' . strtoupper(Str::random(6)),
-            'user_id' => Auth::id(),
+            'user_id' => $borrowerId,
             'item_id' => $data['item_id'],
             'quantity' => $data['quantity'],
             'borrow_date' => $data['borrow_date'],
@@ -73,12 +110,25 @@ class PeminjamanController extends Controller
             'status' => 'pending',
         ]);
 
-        return back()->with('success', 'Pengajuan peminjaman berhasil dikirim dan menunggu persetujuan Admin.');
+        return redirect()->route('peminjaman.show', $peminjaman)
+            ->with('success', "Pengajuan {$peminjaman->transaction_code} berhasil dikirim dan menunggu persetujuan Admin.");
+    }
+
+    public function show(Peminjaman $peminjaman)
+    {
+        $user = Auth::user();
+        if (!$user->isAdmin() && $peminjaman->user_id !== $user->id) {
+            abort(403, 'Anda tidak memiliki izin melihat bukti peminjaman ini.');
+        }
+
+        $peminjaman->load(['user', 'item']);
+
+        return view('peminjaman.show', compact('peminjaman'));
     }
 
     public function updateStatus(Request $request, Peminjaman $peminjaman)
     {
-        if (Auth::user()->role !== 'admin') {
+        if (!Auth::user()->isAdmin()) {
             return back()->with('error', 'Hanya Admin yang dapat mengubah status peminjaman.');
         }
 
@@ -132,7 +182,7 @@ class PeminjamanController extends Controller
         $user = Auth::user();
         $isOwner = $peminjaman->user_id === $user->id;
 
-        if ($user->role !== 'admin' && !($isOwner && $peminjaman->status === 'pending')) {
+        if (!$user->isAdmin() && !($isOwner && $peminjaman->status === 'pending')) {
             return back()->with('error', 'Anda tidak memiliki izin membatalkan transaksi ini.');
         }
 
@@ -142,6 +192,7 @@ class PeminjamanController extends Controller
 
         $peminjaman->delete();
 
-        return back()->with('success', 'Transaksi peminjaman berhasil dibatalkan/dihapus.');
+        return redirect()->route('peminjaman.index')
+            ->with('success', 'Transaksi peminjaman berhasil dibatalkan/dihapus.');
     }
 }

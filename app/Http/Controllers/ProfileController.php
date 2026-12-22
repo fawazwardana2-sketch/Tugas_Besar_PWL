@@ -28,9 +28,12 @@ class ProfileController extends Controller
         $updateData = [
             'name' => $data['name'],
             'username' => $data['username'],
-            'nim' => $data['nim'] ?? null,
             'email' => $data['email'],
         ];
+
+        if (array_key_exists('nim', $data)) {
+            $updateData['nim'] = $data['nim'];
+        }
 
         if (!empty($data['password'])) {
             $updateData['password'] = Hash::make($data['password']);

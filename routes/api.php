@@ -30,7 +30,7 @@ Route::prefix('v1')->group(function () {
         // Borrowings (Peminjaman)
         Route::get('/borrowings', [ApiPeminjamanController::class, 'index']);
         Route::post('/borrowings', [ApiPeminjamanController::class, 'store']);
-        Route::put('/borrowings/{peminjaman}/status', [ApiPeminjamanController::class, 'updateStatus']);
+        Route::match(['put', 'patch'], '/borrowings/{peminjaman}/status', [ApiPeminjamanController::class, 'updateStatus']);
         Route::delete('/borrowings/{peminjaman}', [ApiPeminjamanController::class, 'destroy']);
     });
 });

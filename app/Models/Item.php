@@ -18,6 +18,50 @@ class Item extends Model
         'available_stock',
     ];
 
+    protected $appends = ['image_url'];
+
+    public function getImageUrlAttribute(): string
+    {
+        return self::resolveImageUrl($this->code, $this->name, $this->category);
+    }
+
+    public static function resolveImageUrl(?string $code, ?string $name = null, ?string $category = null): string
+    {
+        $codeUpper = strtoupper((string) $code);
+        $nameLower = strtolower((string) $name);
+        $catLower = strtolower((string) $category);
+
+        if ($codeUpper === 'EQ-CAM-01' || str_contains($nameLower, 'sony') || str_contains($nameLower, 'camera') || str_contains($nameLower, 'kamera')) {
+            return asset('images/items/camera-sony.jpg');
+        }
+
+        if ($codeUpper === 'EQ-CAM-02' || str_contains($nameLower, 'lensa') || str_contains($nameLower, 'lens')) {
+            return asset('images/items/lens-gm.jpg');
+        }
+
+        if ($codeUpper === 'EQ-OFF-01' || str_contains($nameLower, 'proyektor') || str_contains($nameLower, 'projector')) {
+            return asset('images/items/projector-epson.jpg');
+        }
+
+        if ($codeUpper === 'EQ-OFF-02' || str_contains($nameLower, 'laser') || str_contains($nameLower, 'presenter') || str_contains($nameLower, 'clicker')) {
+            return asset('images/items/presenter-clicker.jpg');
+        }
+
+        if (str_starts_with($codeUpper, 'EQ-BOK') || str_contains($catLower, 'buku') || str_contains($nameLower, 'buku') || str_contains($nameLower, 'book')) {
+            return asset('images/items/books-dev.jpg');
+        }
+
+        if (str_contains($catLower, 'fotografi')) {
+            return asset('images/items/camera-sony.jpg');
+        }
+
+        if (str_contains($catLower, 'kantor')) {
+            return asset('images/items/projector-epson.jpg');
+        }
+
+        return asset('images/items/hero-equip.jpg');
+    }
+
     public function borrowings()
     {
         return $this->hasMany(Peminjaman::class);

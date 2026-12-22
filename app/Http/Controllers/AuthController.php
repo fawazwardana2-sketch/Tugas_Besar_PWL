@@ -12,7 +12,9 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return Auth::user()->isAdmin()
+                ? redirect()->route('dashboard')
+                : redirect()->route('katalog');
         }
 
         return view('login');
@@ -26,11 +28,14 @@ class AuthController extends Controller
         ]);
 
         $field = filter_var($credentials['email'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $remember = $request->boolean('remember');
 
-        if (Auth::attempt([$field => $credentials['email'], 'password' => $credentials['password']])) {
+        if (Auth::attempt([$field => $credentials['email'], 'password' => $credentials['password']], $remember)) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'))
+            $target = Auth::user()->isAdmin() ? route('dashboard') : route('katalog');
+
+            return redirect()->intended($target)
                 ->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
         }
 
@@ -42,7 +47,9 @@ class AuthController extends Controller
     public function showRegister()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return Auth::user()->isAdmin()
+                ? redirect()->route('dashboard')
+                : redirect()->route('katalog');
         }
 
         return view('register');
@@ -70,7 +77,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')
+        return redirect()->route('katalog')
             ->with('success', 'Akun berhasil didaftarkan! Selamat datang di EquipLend.');
     }
 
@@ -80,7 +87,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()->route('katalog')
             ->with('success', 'Anda telah keluar dari sistem.');
     }
 }
