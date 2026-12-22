@@ -22,14 +22,14 @@ class ItemController extends Controller
         }
 
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'unique:items,code'],
-            'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'max:100'],
-            'total_stock' => ['required', 'integer', 'min:0'],
-            'available_stock' => ['nullable', 'integer', 'min:0', 'lte:total_stock'],
+            'kode_barang' => ['required', 'string', 'max:255', 'unique:items,kode_barang'],
+            'nama_barang' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'max:255'],
+            'stok_total' => ['required', 'integer', 'min:0'],
+            'stok_tersedia' => ['nullable', 'integer', 'min:0', 'lte:stok_total'],
         ]);
 
-        $data['available_stock'] = $data['available_stock'] ?? $data['total_stock'];
+        $data['stok_tersedia'] = $data['stok_tersedia'] ?? $data['stok_total'];
         $item = Item::create($data);
 
         return response()->json([
@@ -45,11 +45,11 @@ class ItemController extends Controller
         }
 
         $data = $request->validate([
-            'code' => ['sometimes', 'required', 'string', 'max:50', 'unique:items,code,' . $item->id],
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'category' => ['sometimes', 'required', 'string', 'max:100'],
-            'total_stock' => ['sometimes', 'required', 'integer', 'min:0'],
-            'available_stock' => ['sometimes', 'required', 'integer', 'min:0'],
+            'kode_barang' => ['sometimes', 'required', 'string', 'max:255', 'unique:items,kode_barang,' . $item->id],
+            'nama_barang' => ['sometimes', 'required', 'string', 'max:255'],
+            'kategori' => ['sometimes', 'required', 'string', 'max:255'],
+            'stok_total' => ['sometimes', 'required', 'integer', 'min:0'],
+            'stok_tersedia' => ['sometimes', 'required', 'integer', 'min:0'],
         ]);
 
         $item->update($data);
@@ -64,6 +64,10 @@ class ItemController extends Controller
     {
         if ($request->user()->role !== 'admin') {
             return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        if ($item->borrowings()->exists()) {
+            return response()->json(['message' => 'Barang yang punya riwayat peminjaman tidak dapat dihapus.'], 422);
         }
 
         $item->delete();

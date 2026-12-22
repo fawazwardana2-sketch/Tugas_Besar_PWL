@@ -89,7 +89,7 @@
                     @endphp
                     <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                         <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-sm font-bold text-slate-900">{{ $cat->category }}</span>
+                            <span class="text-sm font-bold text-slate-900">{{ $cat->kategori }}</span>
                             <span class="text-xs font-mono text-slate-500">{{ $cat->jenis_count }} jenis</span>
                         </div>
                         <div class="flex items-center justify-between text-xs text-slate-600 mb-2">
@@ -152,7 +152,7 @@
                         <tr class="hover:bg-slate-50/80 transition-colors">
                             <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">{{ $trx->transaction_code }}</td>
                             <td class="py-4 px-6 font-semibold text-slate-900">{{ $trx->user?->name ?? '-' }}</td>
-                            <td class="py-4 px-6 text-slate-600">{{ $trx->item?->name ?? '-' }} ({{ $trx->quantity }}x)</td>
+                            <td class="py-4 px-6 text-slate-600">{{ $trx->item?->nama_barang ?? '-' }} ({{ $trx->quantity }}x)</td>
                             <td class="py-4 px-6 font-mono text-xs {{ $isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-500' }}">
                                 {{ $trx->due_date?->format('Y-m-d') }}
                             </td>

@@ -30,11 +30,11 @@
                placeholder="Cari kode barang, nama, atau kategori..."
                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
 
-        <select name="category"
+        <select name="kategori"
                 class="sm:w-52 px-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
             <option value="">Semua Kategori</option>
             @foreach ($categories as $cat)
-                <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                <option value="{{ $cat }}" {{ request('kategori') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
             @endforeach
         </select>
 
@@ -43,7 +43,7 @@
             Filter
         </button>
 
-        @if (request()->filled('search') || request()->filled('category'))
+        @if (request()->filled('search') || request()->filled('kategori'))
             <a href="{{ route('items.index') }}"
                class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm text-center">
                 Reset
@@ -71,19 +71,19 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse ($items as $item)
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">{{ $item->code }}</td>
-                            <td class="py-4 px-6 font-semibold text-slate-900">{{ $item->name }}</td>
+                            <td class="py-4 px-6 font-mono text-xs font-semibold text-blue-600">{{ $item->kode_barang }}</td>
+                            <td class="py-4 px-6 font-semibold text-slate-900">{{ $item->nama_barang }}</td>
                             <td class="py-4 px-6">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">
-                                    {{ $item->category }}
+                                    {{ $item->kategori }}
                                 </span>
                             </td>
-                            <td class="py-4 px-6 font-mono text-xs text-slate-600">{{ $item->total_stock }} Unit</td>
-                            <td class="py-4 px-6 font-mono text-xs font-bold {{ $item->available_stock > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
-                                {{ $item->available_stock }} Unit
+                            <td class="py-4 px-6 font-mono text-xs text-slate-600">{{ $item->stok_total }} Unit</td>
+                            <td class="py-4 px-6 font-mono text-xs font-bold {{ $item->stok_tersedia > 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                {{ $item->stok_tersedia }} Unit
                             </td>
                             <td class="py-4 px-6">
-                                @if ($item->available_stock > 0)
+                                @if ($item->stok_tersedia > 0)
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">Tersedia</span>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">Habis</span>
@@ -97,7 +97,7 @@
                                         Edit
                                     </button>
                                     <form action="{{ route('items.destroy', $item) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Hapus barang {{ $item->name }}?')">
+                                          onsubmit="return confirm('Hapus barang {{ $item->nama_barang }}?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
@@ -132,28 +132,28 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kode Barang</label>
-                        <input type="text" name="code" required placeholder="Contoh: EQ-CAM-03"
+                        <input type="text" name="kode_barang" required placeholder="Contoh: EQ-CAM-03"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Barang</label>
-                        <input type="text" name="name" required placeholder="Contoh: Tripod Manfrotto"
+                        <input type="text" name="nama_barang" required placeholder="Contoh: Tripod Manfrotto"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
-                        <input type="text" name="category" required placeholder="Fotografi / Alat Kantor / Buku"
+                        <input type="text" name="kategori" required placeholder="Fotografi / Alat Kantor / Buku"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Total Stok</label>
-                            <input type="number" name="total_stock" min="0" required value="1"
+                            <input type="number" name="stok_total" min="0" required value="1"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Stok Tersedia</label>
-                            <input type="number" name="available_stock" min="0" placeholder="Otomatis"
+                            <input type="number" name="stok_tersedia" min="0" placeholder="Otomatis"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                         </div>
                     </div>
@@ -177,28 +177,28 @@
                     @method('PUT')
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kode Barang</label>
-                        <input id="edit-code" type="text" name="code" required
+                        <input id="edit-code" type="text" name="kode_barang" required
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-blue-600">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama Barang</label>
-                        <input id="edit-name" type="text" name="name" required
+                        <input id="edit-name" type="text" name="nama_barang" required
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
-                        <input id="edit-category" type="text" name="category" required
+                        <input id="edit-category" type="text" name="kategori" required
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Total Stok</label>
-                            <input id="edit-total-stock" type="number" name="total_stock" min="0" required
+                            <input id="edit-total-stock" type="number" name="stok_total" min="0" required
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Stok Tersedia</label>
-                            <input id="edit-available-stock" type="number" name="available_stock" min="0" required
+                            <input id="edit-available-stock" type="number" name="stok_tersedia" min="0" required
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
                         </div>
                     </div>
@@ -219,11 +219,11 @@
     }
     function openEditItemModal(item) {
         document.getElementById('edit-item-form').action = '/items/' + item.id;
-        document.getElementById('edit-code').value = item.code;
-        document.getElementById('edit-name').value = item.name;
-        document.getElementById('edit-category').value = item.category;
-        document.getElementById('edit-total-stock').value = item.total_stock;
-        document.getElementById('edit-available-stock').value = item.available_stock;
+        document.getElementById('edit-code').value = item.kode_barang;
+        document.getElementById('edit-name').value = item.nama_barang;
+        document.getElementById('edit-category').value = item.kategori;
+        document.getElementById('edit-total-stock').value = item.stok_total;
+        document.getElementById('edit-available-stock').value = item.stok_tersedia;
         document.getElementById('edit-item-modal').classList.remove('hidden');
     }
     function closeModal(id) {

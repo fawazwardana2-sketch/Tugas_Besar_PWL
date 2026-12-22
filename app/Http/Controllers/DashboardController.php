@@ -9,9 +9,9 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalBarang = (int) Item::sum('total_stock');
-        $totalKategori = Item::distinct('category')->count('category');
-        $barangTersedia = (int) Item::sum('available_stock');
+        $totalBarang = (int) Item::sum('stok_total');
+        $totalKategori = Item::distinct('kategori')->count('kategori');
+        $barangTersedia = (int) Item::sum('stok_tersedia');
         $sedangDipinjam = (int) Peminjaman::whereIn('status', ['approved', 'borrowed'])->sum('quantity');
         $terlambat = (int) Peminjaman::where('status', 'borrowed')
             ->whereDate('due_date', '<', today())
@@ -22,8 +22,8 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $categoryStats = Item::selectRaw('category, COUNT(*) as jenis_count, SUM(total_stock) as total_unit, SUM(available_stock) as available_unit')
-            ->groupBy('category')
+        $categoryStats = Item::selectRaw('kategori, COUNT(*) as jenis_count, SUM(stok_total) as total_unit, SUM(stok_tersedia) as available_unit')
+            ->groupBy('kategori')
             ->orderByDesc('total_unit')
             ->get();
 

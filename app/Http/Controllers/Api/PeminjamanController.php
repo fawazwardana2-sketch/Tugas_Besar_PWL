@@ -13,7 +13,7 @@ class PeminjamanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Peminjaman::with(['user:id,name,nim,email', 'item:id,code,name,category']);
+        $query = Peminjaman::with(['user:id,name,nim,email', 'item:id,kode_barang,nama_barang,kategori']);
 
         if ($request->user()->role !== 'admin') {
             $query->where('user_id', $request->user()->id);
@@ -34,9 +34,9 @@ class PeminjamanController extends Controller
         ]);
 
         $item = Item::findOrFail($data['item_id']);
-        if ($item->available_stock < $data['quantity']) {
+        if ($item->stok_tersedia < $data['quantity']) {
             return response()->json([
-                'message' => "Stok tersedia untuk {$item->name} hanya {$item->available_stock} unit.",
+                'message' => "Stok tersedia untuk {$item->nama_barang} hanya {$item->stok_tersedia} unit.",
             ], 422);
         }
 
@@ -52,7 +52,7 @@ class PeminjamanController extends Controller
 
         return response()->json([
             'message' => 'Pengajuan peminjaman berhasil dikirim.',
-            'data' => $peminjaman->load(['user:id,name,nim', 'item:id,code,name,category']),
+            'data' => $peminjaman->load(['user:id,name,nim', 'item:id,kode_barang,nama_barang,kategori']),
         ], 201);
     }
 
@@ -78,14 +78,14 @@ class PeminjamanController extends Controller
             $willHoldStock = in_array($newStatus, ['approved', 'borrowed'], true);
 
             if (!$wasHoldingStock && $willHoldStock && $item) {
-                if ($item->available_stock < $peminjaman->quantity) {
-                    $errorMessage = "Stok {$item->name} tidak mencukupi.";
+                if ($item->stok_tersedia < $peminjaman->quantity) {
+                    $errorMessage = "Stok {$item->nama_barang} tidak mencukupi.";
                     return;
                 }
-                $item->decrement('available_stock', $peminjaman->quantity);
+                $item->decrement('stok_tersedia', $peminjaman->quantity);
             } elseif ($wasHoldingStock && !$willHoldStock && $item) {
-                $newStock = min($item->total_stock, $item->available_stock + $peminjaman->quantity);
-                $item->update(['available_stock' => $newStock]);
+                $newStock = min($item->stok_total, $item->stok_tersedia + $peminjaman->quantity);
+                $item->update(['stok_tersedia' => $newStock]);
             }
 
             $peminjaman->update([
@@ -105,7 +105,7 @@ class PeminjamanController extends Controller
 
         return response()->json([
             'message' => 'Status peminjaman berhasil diperbarui.',
-            'data' => $peminjaman->fresh(['user:id,name,nim', 'item:id,code,name,category']),
+            'data' => $peminjaman->fresh(['user:id,name,nim', 'item:id,kode_barang,nama_barang,kategori']),
         ]);
     }
 

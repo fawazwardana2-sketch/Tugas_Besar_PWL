@@ -63,18 +63,18 @@ class DatabaseSeeder extends Seeder
         );
 
         $items = [
-            ['code' => 'EQ-CAM-01', 'name' => 'Sony Alpha A7 IV', 'category' => 'Fotografi', 'total_stock' => 5, 'available_stock' => 3],
-            ['code' => 'EQ-CAM-02', 'name' => 'Lensa FE 24-70mm GM', 'category' => 'Fotografi', 'total_stock' => 4, 'available_stock' => 3],
-            ['code' => 'EQ-OFF-01', 'name' => 'Proyektor Epson EB-X500', 'category' => 'Alat Kantor', 'total_stock' => 8, 'available_stock' => 6],
-            ['code' => 'EQ-OFF-02', 'name' => 'Laser Presenter Clicker', 'category' => 'Alat Kantor', 'total_stock' => 12, 'available_stock' => 11],
-            ['code' => 'EQ-BOK-01', 'name' => 'Buku Clean Code - Robert C. Martin', 'category' => 'Buku', 'total_stock' => 10, 'available_stock' => 9],
-            ['code' => 'EQ-BOK-02', 'name' => 'Buku Design Patterns (GoF)', 'category' => 'Buku', 'total_stock' => 6, 'available_stock' => 6],
+            ['kode_barang' => 'EQ-CAM-01', 'nama_barang' => 'Sony Alpha A7 IV', 'kategori' => 'Fotografi', 'stok_total' => 5, 'stok_tersedia' => 3],
+            ['kode_barang' => 'EQ-CAM-02', 'nama_barang' => 'Lensa FE 24-70mm GM', 'kategori' => 'Fotografi', 'stok_total' => 4, 'stok_tersedia' => 3],
+            ['kode_barang' => 'EQ-OFF-01', 'nama_barang' => 'Proyektor Epson EB-X500', 'kategori' => 'Alat Kantor', 'stok_total' => 8, 'stok_tersedia' => 6],
+            ['kode_barang' => 'EQ-OFF-02', 'nama_barang' => 'Laser Presenter Clicker', 'kategori' => 'Alat Kantor', 'stok_total' => 12, 'stok_tersedia' => 11],
+            ['kode_barang' => 'EQ-BOK-01', 'nama_barang' => 'Buku Clean Code - Robert C. Martin', 'kategori' => 'Buku', 'stok_total' => 10, 'stok_tersedia' => 9],
+            ['kode_barang' => 'EQ-BOK-02', 'nama_barang' => 'Buku Design Patterns (GoF)', 'kategori' => 'Buku', 'stok_total' => 6, 'stok_tersedia' => 6],
         ];
 
         $seededItems = [];
         foreach ($items as $itemData) {
-            $seededItems[$itemData['code']] = Item::updateOrCreate(
-                ['code' => $itemData['code']],
+            $seededItems[$itemData['kode_barang']] = Item::updateOrCreate(
+                ['kode_barang' => $itemData['kode_barang']],
                 $itemData
             );
         }

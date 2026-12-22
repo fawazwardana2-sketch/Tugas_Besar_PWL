@@ -28,8 +28,8 @@ class PeminjamanController extends Controller
                          ->orWhere('nim', 'like', "%{$search}%");
                   })
                   ->orWhereHas('item', function ($iq) use ($search) {
-                      $iq->where('name', 'like', "%{$search}%")
-                         ->orWhere('category', 'like', "%{$search}%");
+                      $iq->where('nama_barang', 'like', "%{$search}%")
+                         ->orWhere('kategori', 'like', "%{$search}%");
                   });
             });
         }
@@ -44,7 +44,7 @@ class PeminjamanController extends Controller
         }
 
         $borrowings = $query->latest()->get();
-        $availableItems = Item::where('available_stock', '>', 0)->orderBy('name')->get();
+        $availableItems = Item::where('stok_tersedia', '>', 0)->orderBy('nama_barang')->get();
 
         return view('peminjaman.index', compact('borrowings', 'availableItems'));
     }
@@ -59,8 +59,8 @@ class PeminjamanController extends Controller
         ]);
 
         $item = Item::findOrFail($data['item_id']);
-        if ($item->available_stock < $data['quantity']) {
-            return back()->withInput()->with('error', "Stok tersedia untuk {$item->name} hanya {$item->available_stock} unit.");
+        if ($item->stok_tersedia < $data['quantity']) {
+            return back()->withInput()->with('error', "Stok tersedia untuk {$item->nama_barang} hanya {$item->stok_tersedia} unit.");
         }
 
         Peminjaman::create([
@@ -99,14 +99,14 @@ class PeminjamanController extends Controller
             $willHoldStock = in_array($newStatus, ['approved', 'borrowed'], true);
 
             if (!$wasHoldingStock && $willHoldStock && $item) {
-                if ($item->available_stock < $peminjaman->quantity) {
-                    $errorMessage = "Stok {$item->name} tidak mencukupi (tersedia {$item->available_stock} unit).";
+                if ($item->stok_tersedia < $peminjaman->quantity) {
+                    $errorMessage = "Stok {$item->nama_barang} tidak mencukupi (tersedia {$item->stok_tersedia} unit).";
                     return;
                 }
-                $item->decrement('available_stock', $peminjaman->quantity);
+                $item->decrement('stok_tersedia', $peminjaman->quantity);
             } elseif ($wasHoldingStock && !$willHoldStock && $item) {
-                $newStock = min($item->total_stock, $item->available_stock + $peminjaman->quantity);
-                $item->update(['available_stock' => $newStock]);
+                $newStock = min($item->stok_total, $item->stok_tersedia + $peminjaman->quantity);
+                $item->update(['stok_tersedia' => $newStock]);
             }
 
             $peminjaman->update([

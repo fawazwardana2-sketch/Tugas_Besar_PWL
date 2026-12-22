@@ -15,18 +15,18 @@ class ItemController extends Controller
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
-                  ->orWhere('name', 'like', "%{$search}%")
-                  ->orWhere('category', 'like', "%{$search}%");
+                $q->where('kode_barang', 'like', "%{$search}%")
+                  ->orWhere('nama_barang', 'like', "%{$search}%")
+                  ->orWhere('kategori', 'like', "%{$search}%");
             });
         }
 
-        if ($request->filled('category')) {
-            $query->where('category', $request->string('category')->toString());
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->string('kategori')->toString());
         }
 
         $items = $query->latest()->get();
-        $categories = Item::distinct()->orderBy('category')->pluck('category');
+        $categories = Item::distinct()->orderBy('kategori')->pluck('kategori');
 
         return view('items.index', compact('items', 'categories'));
     }
@@ -38,14 +38,14 @@ class ItemController extends Controller
         }
 
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'unique:items,code'],
-            'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'max:100'],
-            'total_stock' => ['required', 'integer', 'min:0'],
-            'available_stock' => ['nullable', 'integer', 'min:0', 'lte:total_stock'],
+            'kode_barang' => ['required', 'string', 'max:255', 'unique:items,kode_barang'],
+            'nama_barang' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'max:255'],
+            'stok_total' => ['required', 'integer', 'min:0'],
+            'stok_tersedia' => ['nullable', 'integer', 'min:0', 'lte:stok_total'],
         ]);
 
-        $data['available_stock'] = $data['available_stock'] ?? $data['total_stock'];
+        $data['stok_tersedia'] = $data['stok_tersedia'] ?? $data['stok_total'];
         Item::create($data);
 
         return back()->with('success', 'Barang berhasil ditambahkan ke katalog.');
@@ -58,11 +58,11 @@ class ItemController extends Controller
         }
 
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:50', 'unique:items,code,' . $item->id],
-            'name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'max:100'],
-            'total_stock' => ['required', 'integer', 'min:0'],
-            'available_stock' => ['required', 'integer', 'min:0', 'lte:total_stock'],
+            'kode_barang' => ['required', 'string', 'max:255', 'unique:items,kode_barang,' . $item->id],
+            'nama_barang' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'max:255'],
+            'stok_total' => ['required', 'integer', 'min:0'],
+            'stok_tersedia' => ['required', 'integer', 'min:0', 'lte:stok_total'],
         ]);
 
         $item->update($data);
@@ -74,6 +74,10 @@ class ItemController extends Controller
     {
         if (Auth::user()->role !== 'admin') {
             return back()->with('error', 'Hanya Admin yang dapat menghapus barang.');
+        }
+
+        if ($item->borrowings()->exists()) {
+            return back()->with('error', 'Barang yang punya riwayat peminjaman tidak dapat dihapus.');
         }
 
         $item->delete();

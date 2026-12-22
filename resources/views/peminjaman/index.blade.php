@@ -92,8 +92,8 @@
                                 <p class="text-xs font-mono text-slate-500">{{ $trx->user?->nim ?? '-' }}</p>
                             </td>
                             <td class="py-4 px-5">
-                                <p class="font-semibold text-slate-800">{{ $trx->item?->name ?? '-' }} <span class="font-mono text-xs text-slate-500">({{ $trx->quantity }}x)</span></p>
-                                <p class="text-xs text-slate-500">{{ $trx->item?->category ?? '-' }}</p>
+                                <p class="font-semibold text-slate-800">{{ $trx->item?->nama_barang ?? '-' }} <span class="font-mono text-xs text-slate-500">({{ $trx->quantity }}x)</span></p>
+                                <p class="text-xs text-slate-500">{{ $trx->item?->kategori ?? '-' }}</p>
                             </td>
                             <td class="py-4 px-5 font-mono text-xs text-slate-600 whitespace-nowrap">
                                 {{ $trx->borrow_date?->format('Y-m-d') }}
@@ -190,7 +190,7 @@
                     <select name="item_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-blue-600">
                         <option value="">-- Pilih peralatan tersedia --</option>
                         @foreach ($availableItems as $item)
-                            <option value="{{ $item->id }}">{{ $item->name }} (Tersedia: {{ $item->available_stock }})</option>
+                            <option value="{{ $item->id }}">{{ $item->nama_barang }} (Tersedia: {{ $item->stok_tersedia }})</option>
                         @endforeach
                     </select>
                 </div>
