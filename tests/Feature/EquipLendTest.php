@@ -169,7 +169,13 @@ class EquipLendTest extends TestCase
         $this->assertEquals('pending', $trx->status);
         $this->assertEquals(5, $item->fresh()->stok_tersedia);
 
-        $this->actingAs($peminjam)->get("/peminjaman/{$trx->id}")->assertOk()->assertSee($trx->transaction_code);
+        $this->actingAs($peminjam)->get("/peminjaman/{$trx->id}")
+            ->assertOk()
+            ->assertSee($trx->transaction_code)
+            ->assertSee('Bukti Pengajuan Peminjaman')
+            ->assertSee('Menunggu persetujuan')
+            ->assertDontSee('Belum dikembalikan')
+            ->assertDontSee('Cetak Nota');
         $this->actingAs($otherUser)->get("/peminjaman/{$trx->id}")->assertForbidden();
 
         // Approve -> stock decrements
@@ -178,11 +184,16 @@ class EquipLendTest extends TestCase
         ])->assertSessionHas('success');
         $this->assertEquals(3, $item->fresh()->stok_tersedia);
 
-        // Handover (borrowed) -> stock stays 3
+        // Handover (borrowed) -> stock stays 3 and official receipt becomes printable
         $this->actingAs($admin)->patch("/peminjaman/{$trx->id}/status", [
             'status' => 'borrowed',
         ])->assertSessionHas('success');
         $this->assertEquals(3, $item->fresh()->stok_tersedia);
+        $this->actingAs($peminjam)->get("/peminjaman/{$trx->id}")
+            ->assertOk()
+            ->assertSee('Nota Peminjaman Peralatan')
+            ->assertSee('Belum dikembalikan')
+            ->assertSee('Cetak Nota');
 
         // Return -> stock restores to 5
         $this->actingAs($admin)->patch("/peminjaman/{$trx->id}/status", [
