@@ -56,6 +56,8 @@
             ],
         ];
         $extra=[
+            'calendar'=>['Kalender','M3 5h18v16H3z M7 3v4m10-4v4M3 10h18'],
+            'notifications'=>['Notifikasi','M5 10a7 7 0 0114 0v5l2 3H3l2-3z M10 21h4'],
             'categories'=>['Kategori & kondisi','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
         ];
         foreach($extra as $route=>[$label,$path]){

@@ -139,6 +139,15 @@
             </div>
         @endif
 
+        @auth
+            @if(!auth()->user()->isAdmin())
+                <div class="no-print mx-auto flex max-w-7xl justify-end gap-4 px-5 pt-3 text-xs font-semibold text-blue-700">
+
+                    <a href="{{ route('calendar') }}">Kalender</a>
+                    <a href="{{ route('notifications') }}">Notifikasi</a>
+                </div>
+            @endif
+        @endauth
         @yield('content')
     </main>
 

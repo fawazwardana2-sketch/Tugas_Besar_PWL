@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
@@ -14,6 +15,9 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/foto/{file}', fn (string $file) => Storage::disk('public')->response('items/'.$file))->where('file', '[a-zA-Z0-9]+\.(jpg|png|jpeg|webp)')->name('photo');
 Route::middleware('auth')->group(function () {
     Route::get('/ketersediaan', [PeminjamanController::class, 'availability'])->name('availability');
+    Route::get('/kalender', [ActivityController::class, 'calendar'])->name('calendar');
+    Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications');
+    Route::post('/notifikasi', [ActivityController::class, 'markRead'])->name('notifications.read');
     Route::middleware('can:admin')->group(function () {
         Route::get('/kategori', [InventoryController::class, 'index'])->name('categories');
         Route::post('/kategori', [InventoryController::class, 'save'])->name('categories.store');
