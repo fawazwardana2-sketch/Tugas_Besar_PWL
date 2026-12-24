@@ -16,7 +16,7 @@ class DashboardController extends Controller
         $totalBarang = (int) Item::sum('stok_total');
         $totalKategori = Item::distinct('kategori')->count('kategori');
         $barangTersedia = (int) Item::sum('stok_tersedia');
-        $sedangDipinjam = (int) Peminjaman::whereIn('status', ['approved', 'borrowed'])->sum('quantity');
+        $sedangDipinjam = (int) Peminjaman::where('status', 'borrowed')->sum('quantity');
         $terlambat = (int) Peminjaman::where('status', 'borrowed')
             ->whereDate('due_date', '<', today())
             ->sum('quantity');
@@ -54,8 +54,18 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $activity = Peminjaman::with(['item', 'user'])->when(! $user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))->latest('updated_at')->take(4)->get();
+        $trend = [];
+        $dates = Peminjaman::when(! $user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))
+            ->where('created_at', '>=', today()->startOfMonth()->subMonths(5))
+            ->get(['created_at'])->countBy(fn ($loan) => $loan->created_at->format('Y-m'));
+        for ($i = 5; $i >= 0; $i--) {
+            $month = today()->startOfMonth()->subMonths($i);
+            $trend[$month->locale('id')->translatedFormat('M Y')] = $dates[$month->format('Y-m')] ?? 0;
+        }
+
         return view('dashboard', compact(
-            'totalBarang',
+            'trend', 'activity', 'totalBarang',
             'totalKategori',
             'barangTersedia',
             'sedangDipinjam',

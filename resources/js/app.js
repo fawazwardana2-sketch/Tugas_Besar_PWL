@@ -16,6 +16,23 @@ window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute('aria-busy'));
 });
 
+const trend = document.querySelector('#trend');
+if (trend) {
+    const values = JSON.parse(trend.dataset.values);
+    import('chart.js/auto').then(({default: Chart}) => new Chart(trend, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(values),
+            datasets: [{ label: 'Pengajuan', data: Object.values(values), backgroundColor: '#2563eb', borderRadius: 6 }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    }));
+}
+
 const qr = document.querySelector('[data-qr]');
 if (qr) import('qrcode').then(({default: QRCode}) => QRCode.toCanvas(qr, qr.dataset.qr, {width: 112}));
 
