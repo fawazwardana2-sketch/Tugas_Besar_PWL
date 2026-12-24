@@ -4,23 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Peminjaman Peralatan') — EquipLend</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
+    @vite(['resources/css/app.css','resources/js/app.js'])
+    <script>try { document.documentElement.classList.toggle('night',localStorage.theme==='night') } catch {}</script>
     <style>
-        body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+        body { font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif; }
         @media print {
             .no-print { display: none !important; }
             body { background: #fff !important; }
@@ -42,7 +29,7 @@
                     <span class="text-base font-bold tracking-tight text-zinc-900">EquipLend</span>
                 </a>
 
-                <nav class="hidden items-center gap-6 md:flex">
+                <nav class="hidden items-center gap-5 xl:flex">
                     <a href="{{ route('katalog') }}"
                        class="text-sm transition {{ request()->routeIs('katalog') ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-500 hover:text-zinc-900' }}">
                         Katalog
@@ -71,6 +58,7 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" class="theme-toggle" aria-label="Ganti tema" title="Ganti tema">◐</button>
                 @auth
                     <span class="hidden max-w-[160px] truncate text-sm font-medium text-zinc-700 sm:inline">
                         {{ auth()->user()->name }}
@@ -97,7 +85,7 @@
         </div>
 
         <!-- Mobile Quick Navigation -->
-        <div class="flex items-center gap-1.5 overflow-x-auto border-t border-zinc-100 px-4 py-2 md:hidden">
+        <div class="flex items-center gap-1.5 overflow-x-auto border-t border-zinc-100 px-4 py-2 xl:hidden">
             <a href="{{ route('katalog') }}" class="whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium {{ request()->routeIs('katalog') ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100' }}">Katalog</a>
             @auth
                 <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium {{ request()->routeIs('dashboard') ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100' }}">Dashboard</a>
@@ -167,5 +155,6 @@
     </footer>
 
     @stack('scripts')
+
 </body>
 </html>

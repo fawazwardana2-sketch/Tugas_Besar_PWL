@@ -1,9 +1,75 @@
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@theme {
+    --color-zinc-50: #f8fafc;
+    --color-zinc-100: #f1f5f9;
+    --color-zinc-200: #e2e8f0;
+    --color-zinc-900: #0f172a;
+}
+button, summary { cursor: pointer; }
+:is(button,a,aside span).bg-zinc-900, .tools button {
+    background-color: #2563eb;
+    color: white;
+}
+:is(button,a).bg-zinc-900:hover, .tools button:hover {background-color:#1d4ed8}
+.panel {
+    border-radius: 1rem;
+    background: white;
+    padding: clamp(.85rem, 2vw, 1.5rem);
+    border: 1px solid var(--color-zinc-200);
+    box-shadow: 0 3px 8px #0f172a05;
+}
+.tools {display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; font-size:.875rem}
+.tools input, .tools button, .theme-toggle {
+    padding:.55rem .8rem;
+    border-radius:.6rem;
+    max-width:100%;
+}
+.tools input, .theme-toggle {border:1px solid var(--color-zinc-200)}
+.tools a {color:var(--color-blue-700); font-weight:600}
+.tools .danger {background:#be123c}
+.theme-toggle {background:white; line-height:1}
+
+
+
+form[aria-busy] button {opacity:.55;cursor:wait}
+@media screen {
+    .night {
+        color-scheme:dark;
+        --color-zinc-50:#0b1220; --color-zinc-100:#23334c; --color-zinc-200:#334155;
+        --color-zinc-300:#475569; --color-zinc-400:#94a3b8; --color-zinc-500:#a5b4c9;
+        --color-zinc-600:#cbd5e1; --color-zinc-700:#dbeafe; --color-zinc-800:#e2e8f0;
+        --color-zinc-900:#f1f5f9; --color-blue-700:#93c5fd;
+    }
+    .night :is(.panel,.bg-white,.theme-toggle,header,footer,select,option) {background-color:#152139}
+    .night .bg-white\/95 {background:#152139}
+    .night .bg-zinc-900:not(a,button,span) {background-color:#142f58}
+    .night .bg-blue-50 {background:#203759;color:#bfdbfe}
+    .night input::placeholder {color:#94a3b8}
+}
+@media print {
+    .theme-toggle,footer {display:none!important}
+    .panel {border:0;padding:0;box-shadow:none}
+    .overflow-x-auto {overflow:visible}
+
+
+}
+
+@media (max-width: 480px) {
+    header > div:first-child { gap:.45rem; padding-inline:.7rem }
+    header > div:first-child :is(a,button) { padding-inline:.5rem; font-size:.8rem }
+    header > div:first-child .theme-toggle { padding-inline:.4rem }
+}
+@media screen {
+    .night .hover\:bg-zinc-800:hover { background:#1d4ed8 }
+    .night .bg-zinc-900.text-white {background-color:#1d4ed8}
+    .night .text-zinc-900.bg-white { background-color:#152139 }
 }
