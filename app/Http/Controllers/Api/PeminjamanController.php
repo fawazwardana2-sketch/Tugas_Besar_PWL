@@ -3,17 +3,17 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Item;
+use App\Http\Requests\StoreLoanRequest;
+use App\Http\Requests\UpdateLoanStatusRequest;
 use App\Models\Peminjaman;
+use App\Services\LoanService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class PeminjamanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Peminjaman::with(['user:id,name,nim,email', 'item:id,kode_barang,nama_barang,kategori']);
+        $query = Peminjaman::with(['pengembalian', 'user:id,name,nim,email', 'item:id,kode_barang,nama_barang,kategori,photo']);
 
         if ($request->user()->role !== 'admin') {
             $query->where('user_id', $request->user()->id);
@@ -24,106 +24,29 @@ class PeminjamanController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreLoanRequest $request, LoanService $service)
     {
-        $data = $request->validate([
-            'item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'borrow_date' => ['required', 'date'],
-            'due_date' => ['required', 'date', 'after_or_equal:borrow_date'],
-        ]);
+        $data = $request->validated();
+        $loan = $service->submit($data, $request->user());
 
-        $item = Item::findOrFail($data['item_id']);
-        if ($item->stok_tersedia < $data['quantity']) {
-            return response()->json([
-                'message' => "Stok tersedia untuk {$item->nama_barang} hanya {$item->stok_tersedia} unit.",
-            ], 422);
-        }
-
-        $peminjaman = Peminjaman::create([
-            'transaction_code' => 'TRX-' . strtoupper(Str::random(6)),
-            'user_id' => $request->user()->id,
-            'item_id' => $data['item_id'],
-            'quantity' => $data['quantity'],
-            'borrow_date' => $data['borrow_date'],
-            'due_date' => $data['due_date'],
-            'status' => 'pending',
-        ]);
-
-        return response()->json([
-            'message' => 'Pengajuan peminjaman berhasil dikirim.',
-            'data' => $peminjaman->load(['user:id,name,nim', 'item:id,kode_barang,nama_barang,kategori']),
-        ], 201);
+        return response()->json(['message' => 'Pengajuan berhasil dikirim.', 'data' => $loan->load(['user:id,name,nim', 'item'])], 201);
     }
 
-    public function updateStatus(Request $request, Peminjaman $peminjaman)
+    public function updateStatus(UpdateLoanStatusRequest $request, Peminjaman $peminjaman, LoanService $service)
     {
-        if ($request->user()->role !== 'admin') {
-            return response()->json(['message' => 'Forbidden'], 403);
+        if (! $request->user()->isAdmin()) {
+            abort(403);
         }
+        $data = $request->validated();
+        $loan = $service->change($peminjaman, $data);
 
-        $data = $request->validate([
-            'status' => ['required', 'in:pending,approved,borrowed,returned,rejected'],
-            'return_condition' => ['nullable', 'in:baik,rusak,hilang'],
-        ]);
-
-        $oldStatus = $peminjaman->status;
-        $newStatus = $data['status'];
-        $errorMessage = null;
-
-        DB::transaction(function () use ($peminjaman, $data, $oldStatus, $newStatus, &$errorMessage) {
-            $item = Item::lockForUpdate()->find($peminjaman->item_id);
-
-            $wasHoldingStock = in_array($oldStatus, ['approved', 'borrowed'], true);
-            $willHoldStock = in_array($newStatus, ['approved', 'borrowed'], true);
-
-            if (!$wasHoldingStock && $willHoldStock && $item) {
-                if ($item->stok_tersedia < $peminjaman->quantity) {
-                    $errorMessage = "Stok {$item->nama_barang} tidak mencukupi.";
-                    return;
-                }
-                $item->decrement('stok_tersedia', $peminjaman->quantity);
-            } elseif ($wasHoldingStock && !$willHoldStock && $item) {
-                $newStock = min($item->stok_total, $item->stok_tersedia + $peminjaman->quantity);
-                $item->update(['stok_tersedia' => $newStock]);
-            }
-
-            $peminjaman->update([
-                'status' => $newStatus,
-                'return_condition' => $newStatus === 'returned'
-                    ? ($data['return_condition'] ?? 'baik')
-                    : $peminjaman->return_condition,
-                'return_date' => $newStatus === 'returned'
-                    ? now()->toDateString()
-                    : $peminjaman->return_date,
-            ]);
-        });
-
-        if ($errorMessage) {
-            return response()->json(['message' => $errorMessage], 422);
-        }
-
-        return response()->json([
-            'message' => 'Status peminjaman berhasil diperbarui.',
-            'data' => $peminjaman->fresh(['user:id,name,nim', 'item:id,kode_barang,nama_barang,kategori']),
-        ]);
+        return response()->json(['message' => 'Status diperbarui.', 'data' => $loan->load(['user:id,name,nim', 'item'])]);
     }
 
-    public function destroy(Request $request, Peminjaman $peminjaman)
+    public function destroy(Request $request, Peminjaman $peminjaman, LoanService $service)
     {
-        $user = $request->user();
-        $isOwner = $peminjaman->user_id === $user->id;
+        $service->cancel($peminjaman, $request->user());
 
-        if ($user->role !== 'admin' && !($isOwner && $peminjaman->status === 'pending')) {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
-
-        if (in_array($peminjaman->status, ['approved', 'borrowed'], true)) {
-            return response()->json(['message' => 'Transaksi aktif tidak dapat dihapus sebelum dikembalikan.'], 422);
-        }
-
-        $peminjaman->delete();
-
-        return response()->json(['message' => 'Transaksi peminjaman berhasil dihapus.']);
+        return response()->json(['message' => 'Pengajuan dibatalkan.']);
     }
 }

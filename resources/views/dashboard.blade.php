@@ -119,7 +119,7 @@
                             <p class="text-lg font-bold tabular-nums text-zinc-900">{{ $barangTersedia }} <span class="text-xs font-normal text-zinc-500">({{ $persenTersedia }}%)</span></p>
                         </div>
                         <div class="rounded-lg bg-zinc-50 px-3 py-2.5">
-                            <p class="text-[11px] font-medium text-zinc-500">Dipinjam</p>
+                            <p class="text-[11px] font-medium text-zinc-500">Tidak tersedia</p>
                             <p class="text-lg font-bold tabular-nums text-zinc-900">{{ $unitTerpakai }} <span class="text-xs font-normal text-zinc-500">({{ $persenTerpakai }}%)</span></p>
                         </div>
                     </div>
@@ -301,7 +301,7 @@
                     <p class="mt-2 text-3xl font-bold tabular-nums text-zinc-900">{{ $myTotal }}</p>
                 </div>
                 <div class="rounded-xl border border-zinc-200 bg-white p-5">
-                    <p class="text-xs font-medium text-zinc-500">Sedang Dipinjam</p>
+                    <p class="text-xs font-medium text-zinc-500">Disetujui atau dipinjam</p>
                     <p class="mt-2 text-3xl font-bold tabular-nums text-zinc-900">{{ $myActive }}</p>
                 </div>
                 <div class="rounded-xl border border-zinc-200 bg-white p-5">
@@ -379,4 +379,21 @@
             </div>
         </div>
     @endif
+    <div class="mx-auto mt-6 grid max-w-7xl gap-5 px-4 pb-8 lg:grid-cols-2">
+        <div class="panel min-w-0">
+            <h2 class="mb-4 font-semibold">Pengajuan dalam 6 bulan terakhir</h2>
+            <div class="h-56"><canvas id="trend" data-values="{{ json_encode($trend) }}"></canvas></div>
+        </div>
+        <div class="panel">
+            <h2 class="mb-2 font-semibold">Transaksi terakhir diperbarui</h2>
+            @forelse($activity as $row)
+                <a href="{{ route('peminjaman.show',$row) }}" class="block border-b border-zinc-200 py-3 text-sm">
+                    {{ $row->item->nama_barang }} · {{ $row->status }}
+                    <small class="block text-zinc-500">{{ $row->user->name }} · {{ $row->updated_at?->format('d/m/Y H:i') }}</small>
+                </a>
+            @empty
+                Belum ada transaksi.
+            @endforelse
+        </div>
+    </div>
 @endsection

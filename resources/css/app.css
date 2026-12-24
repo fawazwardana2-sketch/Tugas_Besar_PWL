@@ -1,9 +1,185 @@
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@theme {
+    --color-zinc-50: #f8fafc;
+    --color-zinc-100: #f1f5f9;
+    --color-zinc-200: #e2e8f0;
+    --color-zinc-900: #0f172a;
+}
+button, summary { cursor: pointer; }
+:is(button,a,aside span).bg-zinc-900, .tools button {
+    background-color: #2563eb;
+    color: white;
+}
+:is(button,a).bg-zinc-900:hover, .tools button:hover {background-color:#1d4ed8}
+.panel {
+    border-radius: 1rem;
+    background: white;
+    padding: clamp(.85rem, 2vw, 1.5rem);
+    border: 1px solid var(--color-zinc-200);
+    box-shadow: 0 3px 8px #0f172a05;
+}
+.tools {display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; font-size:.875rem}
+.tools input, .tools button, .theme-toggle {
+    padding:.55rem .8rem;
+    border-radius:.6rem;
+    max-width:100%;
+}
+.tools input, .theme-toggle {border:1px solid var(--color-zinc-200)}
+.tools a {color:var(--color-blue-700); font-weight:600}
+.tools .danger {background:#be123c}
+.theme-toggle {background:white; line-height:1}
+.report {font-size:.8rem; width:100%; text-align:left}
+.report :is(th,td) {padding:.65rem; border-bottom:1px solid var(--color-zinc-200)}
+.report th {background:var(--color-zinc-50)}
+form[aria-busy] button {opacity:.55;cursor:wait}
+@media screen {
+    .night {
+        color-scheme:dark;
+        --color-zinc-50:#0b1220; --color-zinc-100:#23334c; --color-zinc-200:#334155;
+        --color-zinc-300:#475569; --color-zinc-400:#94a3b8; --color-zinc-500:#a5b4c9;
+        --color-zinc-600:#cbd5e1; --color-zinc-700:#dbeafe; --color-zinc-800:#e2e8f0;
+        --color-zinc-900:#f1f5f9; --color-blue-700:#93c5fd;
+    }
+    .night :is(.panel,.bg-white,.theme-toggle,header,footer,select,option) {background-color:#152139}
+    .night .bg-white\/95 {background:#152139}
+    .night .bg-zinc-900:not(a,button,span) {background-color:#142f58}
+    .night .bg-blue-50 {background:#203759;color:#bfdbfe}
+    .night input::placeholder {color:#94a3b8}
+}
+@media print {
+    .theme-toggle,footer {display:none!important}
+    .panel {border:0;padding:0;box-shadow:none}
+    .overflow-x-auto {overflow:visible}
+    .report {font-size:8pt;table-layout:fixed;overflow-wrap:anywhere}
+    .report :is(th,td) {padding:3px}
+    tr {break-inside:avoid}
+}
+
+@media (max-width: 480px) {
+    header > div:first-child { gap:.45rem; padding-inline:.7rem }
+    header > div:first-child :is(a,button) { padding-inline:.5rem; font-size:.8rem }
+    header > div:first-child .theme-toggle { padding-inline:.4rem }
+}
+@media screen {
+    .night .hover\:bg-zinc-800:hover { background:#1d4ed8 }
+    .night .bg-zinc-900.text-white {background-color:#1d4ed8}
+    .night .text-zinc-900.bg-white { background-color:#152139 }
+}
+
+/* Aksi admin pada tabel dan bukti peminjaman */
+.loan-list { container-type: inline-size }
+.loan-table :is(th,td) { padding-inline:clamp(.5rem,1cqw,1.25rem) }
+.loan-table :is(th,td):first-child { padding-left:1.25rem }
+.loan-table :is(th,td):last-child { padding-right:1.25rem }
+.loan-user, .loan-item { overflow-wrap:anywhere; min-width:7rem }
+.loan-actions, .loan-footer {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:.5rem;
+}
+.loan-action-cell .loan-actions { flex-wrap:nowrap }
+.loan-button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:2.25rem;
+    padding:.45rem .8rem;
+    border:1px solid var(--color-zinc-200);
+    border-radius:.55rem;
+    color:var(--color-zinc-700);
+    font-size:.8125rem;
+    line-height:1.25;
+    font-weight:600;
+    white-space:nowrap;
+    transition:background-color .15s, border-color .15s;
+}
+.loan-button:hover { background:var(--color-zinc-100) }
+.loan-button:focus-visible, .loan-dialog :is(textarea,input):focus {
+    outline:3px solid #60a5fa;
+    outline-offset:2px;
+}
+.loan-primary { background:#2563eb; border-color:transparent; color:white }
+.loan-primary:hover { background:#1d4ed8 }
+.loan-negative { color:#be123c; background:#fff1f2; border-color:transparent }
+.loan-negative:hover { background:#ffe4e6 }
+.loan-confirm { background:#be123c; border-color:transparent; color:white }
+.loan-confirm:hover { background:#9f1239 }
+.loan-action-cell :is(.loan-primary,.loan-negative) { min-width:5.25rem }
+.loan-schedule { font-size:.75rem; color:var(--color-zinc-600); max-width:6rem; text-align:center }
+.loan-dialog {
+    width:min(27rem,calc(100vw - 2rem));
+    max-height:calc(100dvh - 2rem);
+    margin:auto;
+    padding:clamp(1rem,4vw,1.5rem);
+    border:1px solid var(--color-zinc-200);
+    border-radius:1rem;
+    background:white;
+    color:var(--color-zinc-900);
+    text-align:left;
+    font-size:.875rem;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    box-shadow:0 24px 60px #0f172a26;
+}
+.loan-dialog::backdrop { background:#0f172a66; backdrop-filter:blur(3px) }
+.loan-dialog h2 { font-size:1.125rem; font-weight:700; letter-spacing:-.025em }
+.loan-summary { padding:.85rem 1rem; margin:1rem 0; border-radius:.6rem; background:var(--color-zinc-50) }
+.loan-summary span { display:block; margin-top:.2rem; color:var(--color-zinc-600); font-size:.8125rem }
+.loan-dialog textarea { width:100%; display:block; margin:.5rem 0; padding:.75rem; resize:vertical; border:1px solid var(--color-zinc-300); border-radius:.625rem }
+.loan-dialog textarea::placeholder { color:var(--color-zinc-500) }
+.loan-footer { margin-top:1.25rem }
+.loan-footer .loan-button { min-height:2.625rem }
+body:has(.loan-dialog[open]) { overflow:hidden }
+@media screen {
+    .night .loan-dialog { background:#152139 }
+    .night .loan-negative { background:#4c1d32; color:#fecdd3 }
+    .night .loan-negative:hover { background:#681c37 }
+}
+
+/* Beralih sesuai lebar tabel yang tersisa setelah sidebar. */
+@container (max-width: 980px) {
+    .loan-table, .loan-table tbody { display:block }
+    .loan-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    .loan-row {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+        grid-template-areas:"code item status" "user item status" "period quantity actions";
+        align-items:center;
+        padding:1rem;
+        gap:.35rem .85rem;
+    }
+    .loan-row td, .loan-row td:first-child, .loan-row td:last-child { padding:0; min-width:0 }
+    .loan-code { grid-area:code }
+    .loan-user { grid-area:user }
+    .loan-item { grid-area:item }
+    .loan-period { grid-area:period }
+    .loan-quantity { grid-area:quantity; text-align:left }
+    .loan-status { grid-area:status; text-align:right }
+    .loan-action-cell { grid-area:actions }
+    .loan-actions .loan-button { min-height:2.625rem }
+}
+@container (max-width: 680px) {
+    .loan-row {
+        grid-template-columns:minmax(0,1fr) auto;
+        grid-template-areas:"code status" "item quantity" "user user" "period period" "actions actions";
+        row-gap:.75rem;
+    }
+    .loan-quantity { text-align:right }
+    .loan-period { display:flex; gap:.25rem; flex-wrap:wrap }
+    .loan-action-cell .loan-actions { flex-wrap:wrap; border-top:1px solid var(--color-zinc-100); padding-top:.75rem }
+    .loan-action-cell .loan-actions > :is(form,button,a) { flex:1 0 auto }
+    .loan-action-cell form .loan-primary { width:100% }
+    .loan-action-cell :is(.loan-primary,.loan-negative) { min-width:0 }
+    .loan-actions .loan-button { min-height:2.75rem; padding-inline:.6rem }
 }

@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Http\Requests\StoreLoanRequest;
+use App\Http\Requests\UpdateLoanStatusRequest;
 use App\Models\Peminjaman;
 use App\Models\User;
+use App\Services\LoanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class PeminjamanController extends Controller
 {
@@ -17,7 +18,7 @@ class PeminjamanController extends Controller
         $user = Auth::user();
         $baseQuery = Peminjaman::query();
 
-        if (!$user->isAdmin()) {
+        if (! $user->isAdmin()) {
             $baseQuery->where('user_id', $user->id);
         }
 
@@ -29,9 +30,9 @@ class PeminjamanController extends Controller
             'returned' => (clone $baseQuery)->where('status', 'returned')->count(),
         ];
 
-        $query = Peminjaman::with(['user', 'item']);
+        $query = Peminjaman::with(['user', 'item', 'pengembalian']);
 
-        if (!$user->isAdmin()) {
+        if (! $user->isAdmin()) {
             $query->where('user_id', $user->id);
         }
 
@@ -59,10 +60,16 @@ class PeminjamanController extends Controller
             }
         }
 
-        $borrowings = $query->latest()->get();
-        $availableItems = Item::where('stok_tersedia', '>', 0)->orderBy('nama_barang')->get();
+        $borrowings = $query->latest()->orderByDesc('id')->paginate(12)->withQueryString();
 
-        return view('peminjaman.index', compact('borrowings', 'availableItems', 'summary'));
+        return view('peminjaman.index', compact('borrowings', 'summary'));
+    }
+
+    public function availability(Request $request)
+    {
+        $data = $request->validate(['borrow_date' => 'required|date_format:Y-m-d|after_or_equal:today', 'due_date' => 'required|date_format:Y-m-d|after_or_equal:borrow_date|before:9999-12-31']);
+
+        return Item::with(['borrowings' => fn ($q) => $q->whereIn('status', LoanService::ACTIVE)])->get()->mapWithKeys(fn ($item) => [$item->id => app(LoanService::class)->available($item, $data['borrow_date'], $data['due_date'])]);
     }
 
     public function create(Request $request)
@@ -76,123 +83,41 @@ class PeminjamanController extends Controller
         return view('peminjaman.create', compact('items', 'users', 'selectedItemId', 'borrowDate', 'dueDate'));
     }
 
-    public function store(Request $request)
+    public function store(StoreLoanRequest $request, LoanService $service)
     {
-        $rules = [
-            'item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'borrow_date' => ['required', 'date'],
-            'due_date' => ['required', 'date', 'after_or_equal:borrow_date'],
-        ];
+        $data = $request->validated();
+        $loan = $service->submit($data, $request->user());
 
-        if (Auth::user()->isAdmin()) {
-            $rules['user_id'] = ['nullable', 'exists:users,id'];
-        }
-
-        $data = $request->validate($rules);
-
-        $item = Item::findOrFail($data['item_id']);
-        if ($item->stok_tersedia < $data['quantity']) {
-            return back()->withInput()->with('error', "Stok tersedia untuk {$item->nama_barang} hanya {$item->stok_tersedia} unit.");
-        }
-
-        $borrowerId = (Auth::user()->isAdmin() && !empty($data['user_id']))
-            ? (int) $data['user_id']
-            : Auth::id();
-
-        $peminjaman = Peminjaman::create([
-            'transaction_code' => 'TRX-' . strtoupper(Str::random(6)),
-            'user_id' => $borrowerId,
-            'item_id' => $data['item_id'],
-            'quantity' => $data['quantity'],
-            'borrow_date' => $data['borrow_date'],
-            'due_date' => $data['due_date'],
-            'status' => 'pending',
-        ]);
-
-        return redirect()->route('peminjaman.show', $peminjaman)
-            ->with('success', "Pengajuan {$peminjaman->transaction_code} berhasil dikirim dan menunggu persetujuan Admin.");
+        return redirect()->route('peminjaman.show', $loan)->with('success', 'Pengajuan terkirim. Menunggu persetujuan admin.');
     }
 
     public function show(Peminjaman $peminjaman)
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && $peminjaman->user_id !== $user->id) {
+        if (! $user->isAdmin() && $peminjaman->user_id !== $user->id) {
             abort(403, 'Anda tidak memiliki izin melihat bukti peminjaman ini.');
         }
 
-        $peminjaman->load(['user', 'item']);
+        $peminjaman->load(['user', 'item', 'pengembalian']);
 
         return view('peminjaman.show', compact('peminjaman'));
     }
 
-    public function updateStatus(Request $request, Peminjaman $peminjaman)
+    public function updateStatus(UpdateLoanStatusRequest $request, Peminjaman $peminjaman, LoanService $service)
     {
-        if (!Auth::user()->isAdmin()) {
-            return back()->with('error', 'Hanya Admin yang dapat mengubah status peminjaman.');
+        if (! $request->user()->isAdmin()) {
+            return back()->with('error', 'Hanya admin yang dapat mengubah status.');
         }
+        $data = $request->validated();
+        $loan = $service->change($peminjaman, $data);
 
-        $data = $request->validate([
-            'status' => ['required', 'in:pending,approved,borrowed,returned,rejected'],
-            'return_condition' => ['nullable', 'in:baik,rusak,hilang'],
-        ]);
-
-        $oldStatus = $peminjaman->status;
-        $newStatus = $data['status'];
-
-        $errorMessage = null;
-
-        DB::transaction(function () use ($peminjaman, $data, $oldStatus, $newStatus, &$errorMessage) {
-            $item = Item::lockForUpdate()->find($peminjaman->item_id);
-
-            $wasHoldingStock = in_array($oldStatus, ['approved', 'borrowed'], true);
-            $willHoldStock = in_array($newStatus, ['approved', 'borrowed'], true);
-
-            if (!$wasHoldingStock && $willHoldStock && $item) {
-                if ($item->stok_tersedia < $peminjaman->quantity) {
-                    $errorMessage = "Stok {$item->nama_barang} tidak mencukupi (tersedia {$item->stok_tersedia} unit).";
-                    return;
-                }
-                $item->decrement('stok_tersedia', $peminjaman->quantity);
-            } elseif ($wasHoldingStock && !$willHoldStock && $item) {
-                $newStock = min($item->stok_total, $item->stok_tersedia + $peminjaman->quantity);
-                $item->update(['stok_tersedia' => $newStock]);
-            }
-
-            $peminjaman->update([
-                'status' => $newStatus,
-                'return_condition' => $newStatus === 'returned'
-                    ? ($data['return_condition'] ?? 'baik')
-                    : $peminjaman->return_condition,
-                'return_date' => $newStatus === 'returned'
-                    ? now()->toDateString()
-                    : $peminjaman->return_date,
-            ]);
-        });
-
-        if ($errorMessage) {
-            return back()->with('error', $errorMessage);
-        }
-
-        return back()->with('success', "Status transaksi {$peminjaman->transaction_code} berhasil diperbarui.");
+        return back()->with('success', 'Status transaksi diperbarui.');
     }
 
-    public function destroy(Peminjaman $peminjaman)
+    public function destroy(Request $request, Peminjaman $peminjaman, LoanService $service)
     {
-        $user = Auth::user();
-        $isOwner = $peminjaman->user_id === $user->id;
+        $service->cancel($peminjaman, $request->user());
 
-        if (!$user->isAdmin() && !($isOwner && $peminjaman->status === 'pending')) {
-            return back()->with('error', 'Anda tidak memiliki izin membatalkan transaksi ini.');
-        }
-
-        if (in_array($peminjaman->status, ['approved', 'borrowed'], true)) {
-            return back()->with('error', 'Transaksi yang sedang disetujui/dipinjam tidak dapat dihapus sebelum dikembalikan.');
-        }
-
-        $peminjaman->delete();
-
-        return redirect()->route('peminjaman.index')
-            ->with('success', 'Transaksi peminjaman berhasil dibatalkan/dihapus.');
+        return redirect()->route('peminjaman.index')->with('success','Pengajuan dibatalkan.');
     }
 }

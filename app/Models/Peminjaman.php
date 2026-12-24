@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Peminjaman extends Model
 {
@@ -11,6 +12,8 @@ class Peminjaman extends Model
 
     // Wajib ditulis agar Laravel memakai tabel 'peminjaman', bukan 'peminjamans'
     protected $table = 'peminjaman';
+
+    use SoftDeletes;
 
     protected $fillable = [
         'transaction_code',
@@ -21,7 +24,7 @@ class Peminjaman extends Model
         'due_date',
         'return_date',
         'status',
-        'return_condition',
+        'return_condition', 'alasan', 'read_at',
     ];
 
     protected $casts = [
@@ -35,12 +38,17 @@ class Peminjaman extends Model
 
     public function getIsOverdueAttribute(): bool
     {
-        return $this->status === 'borrowed' && $this->due_date->isPast();
+        return $this->status === 'borrowed' && $this->due_date->lt(today());
     }
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    public function pengembalian()
+    {
+        return $this->hasOne(Pengembalian::class);
     }
 
     public function item()

@@ -4,23 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — EquipLend</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
+    @vite(['resources/css/app.css','resources/js/app.js'])
+    <script>try { document.documentElement.classList.toggle('night',localStorage.theme==='night') } catch {}</script>
     <style>
-        body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+        body { font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif; }
         @media print {
             .no-print { display: none !important; }
             body { background: #fff !important; }
@@ -44,7 +31,7 @@
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />',
             ],
             [
-                'label' => 'Pengelolaan Peminjaman',
+                'label' => 'Peminjaman',
                 'route' => 'peminjaman.index',
                 'active' => request()->routeIs('peminjaman.*'),
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />',
@@ -68,6 +55,16 @@
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
             ],
         ];
+        $extra=[
+            'calendar'=>['Kalender','M3 5h18v16H3z M7 3v4m10-4v4M3 10h18'],
+            'notifications'=>['Notifikasi','M5 10a7 7 0 0114 0v5l2 3H3l2-3z M10 21h4'],
+            'categories'=>['Kategori & kondisi','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+            'report'=>['Laporan','M4 3v18h17M9 17V9m5 8V4m5 13v-6']
+        ];
+        foreach($extra as $route=>[$label,$path]){
+            if(!auth()->user()->isAdmin() && in_array($route,['categories','report'])) continue;
+            array_splice($navItems,3,0,[['route'=>$route,'label'=>$label,'active'=>request()->routeIs($route),'icon'=>'<path stroke-width="1.7" stroke-linejoin="round" d="'.$path.'"/>']]);
+        }
     @endphp
 
     <div class="flex min-h-full">
@@ -95,8 +92,9 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 space-y-1 px-3 py-5">
+            <nav class="flex-1 overflow-y-auto space-y-1 px-3 py-5">
                 @foreach ($navItems as $item)
+                    @continue(!auth()->user()->isAdmin() && in_array($item['route'],['users.index','items.index']))
                     <a href="{{ route($item['route']) }}"
                        class="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $item['active'] ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900' }}">
                         <svg class="h-5 w-5 shrink-0 {{ $item['active'] ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -138,6 +136,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" class="theme-toggle" aria-label="Ganti tema" title="Ganti tema">◐</button>
                     @auth
                         <span class="hidden max-w-[160px] truncate text-sm font-medium text-zinc-600 md:inline">
                             {{ auth()->user()->name }}
@@ -221,5 +220,6 @@
         }
     </script>
     @stack('scripts')
+
 </body>
 </html>

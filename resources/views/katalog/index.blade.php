@@ -9,15 +9,15 @@
             <div class="mx-auto max-w-3xl text-center">
                 <span class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                    <span class="tabular-nums">{{ $totalAvailable }}</span> unit tersedia dari <span class="tabular-nums">{{ $totalItems }}</span> barang terdaftar
+                    <span class="tabular-nums">{{ $totalAvailable }}</span> unit tersedia dari <span class="tabular-nums">{{ $totalItems }}</span> jenis peralatan
                 </span>
 
                 <h1 class="mt-5 text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.1]">
-                    Platform peminjaman peralatan yang rapi dan mudah digunakan.
+                    Pinjam peralatan kampus untuk kegiatanmu.
                 </h1>
 
                 <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-500 sm:text-base">
-                    Catat inventaris, ajukan peminjaman, dan pantau status pengembalian secara terpusat dari satu tempat.
+                    Cari kamera, proyektor, atau buku. Pilih tanggal dan cek berapa unit yang bisa kamu pinjam.
                 </p>
 
                 <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -200,8 +200,15 @@
 
     <!-- Structured Toolbar & Inventory Grid -->
     <section id="inventaris" class="mx-auto max-w-7xl px-4 pb-8 pt-8 sm:px-6 lg:px-8">
-        <!-- Filter Toolbar -->
-        <form action="{{ route('katalog') }}" method="GET"
+        <h2 class="text-xl font-bold tracking-tight">Katalog peralatan</h2>
+        <p class="mb-4 mt-1 text-sm text-zinc-600">
+            @if($borrowDate)
+                Stok tersedia untuk {{ $borrowDate }} sampai {{ $dueDate }}, termasuk hari pengembalian.
+            @else
+                Stok memperhitungkan semua reservasi aktif. Isi kedua tanggal untuk melihat ketersediaan sesuai jadwalmu.
+            @endif
+        </p>
+        <form action="{{ route('katalog') }}#inventaris" method="GET"
               class="mb-6 grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
             @if ($kategori !== '')
                 <input type="hidden" name="kategori" value="{{ $kategori }}">
@@ -219,13 +226,13 @@
 
             <div class="lg:col-span-3">
                 <label for="search-mulai" class="mb-1 block text-xs font-medium text-zinc-600">Mulai pinjam</label>
-                <input type="date" id="search-mulai" name="borrow_date" value="{{ $borrowDate }}"
+                <input type="date" min="{{ today()->toDateString() }}" id="search-mulai" name="borrow_date" value="{{ $borrowDate }}"
                        class="w-full rounded-lg border border-zinc-300 bg-zinc-50/50 px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900">
             </div>
 
             <div class="lg:col-span-3">
                 <label for="search-kembali" class="mb-1 block text-xs font-medium text-zinc-600">Tenggat kembali</label>
-                <input type="date" id="search-kembali" name="due_date" value="{{ $dueDate }}"
+                <input type="date" min="{{ today()->toDateString() }}" id="search-kembali" name="due_date" value="{{ $dueDate }}"
                        class="w-full rounded-lg border border-zinc-300 bg-zinc-50/50 px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900">
             </div>
 
@@ -269,7 +276,7 @@
                     Tersedia saja
                 </a>
                 <span class="text-zinc-300">|</span>
-                <span class="tabular-nums text-zinc-500">{{ $items->count() }} barang</span>
+                <span class="tabular-nums text-zinc-500">{{ $items->total() }} barang</span>
                 @if ($q !== '' || $status !== '' || $kategori !== '' || $borrowDate !== '' || $dueDate !== '')
                     <a href="{{ route('katalog') }}" class="font-medium text-zinc-900 underline underline-offset-4 hover:text-zinc-600">Reset</a>
                 @endif
@@ -325,7 +332,7 @@
                                         </a>
                                     @endauth
                                 @else
-                                    <span class="text-xs font-medium text-zinc-400">Stok habis</span>
+                                    <span class="text-xs font-medium text-zinc-400"><a href="#inventaris" class="text-blue-700">Cek tanggal lain</a></span>
                                 @endif
                             </div>
                         </div>
@@ -334,11 +341,12 @@
             </div>
         @endif
 
+        {{ $items->links() }}
         <!-- Factual Workflow Summary -->
         <div class="mt-14 grid grid-cols-1 gap-8 border-t border-zinc-200 pt-9 md:grid-cols-3">
             <div>
                 <h3 class="text-sm font-semibold text-zinc-900">Pencatatan stok konsisten</h3>
-                <p class="mt-1.5 text-sm leading-relaxed text-zinc-500">Jumlah unit tersedia berkurang otomatis saat pengajuan disetujui dan bertambah kembali setelah pengembalian diverifikasi.</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-zinc-500">Persetujuan mengalokasikan stok sesuai jadwal. Hanya barang yang kembali dalam kondisi baik yang langsung tersedia.</p>
             </div>
             <div>
                 <h3 class="text-sm font-semibold text-zinc-900">Status peminjaman jelas</h3>

@@ -76,7 +76,7 @@
                                     </div>
                                 </td>
                                 <td class="whitespace-nowrap px-6 py-3.5 text-zinc-600">{{ $item->kategori }}</td>
-                                <td class="whitespace-nowrap px-6 py-3.5 text-center tabular-nums text-zinc-700">{{ $item->stok_total }}</td>
+                                <td class="whitespace-nowrap px-6 py-3.5 text-center tabular-nums text-zinc-700">{{ $item->stok_total }}<small class="block text-zinc-500">{{ $item->stok_rusak }} rusak · {{ $item->stok_hilang }} hilang · {{ $item->stok_verifikasi }} perlu dicek</small></td>
                                 <td class="whitespace-nowrap px-6 py-3.5 text-center font-bold tabular-nums text-zinc-900">{{ $item->stok_tersedia }}</td>
                                 <td class="whitespace-nowrap px-6 py-3.5 text-center">
                                     <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
@@ -124,7 +124,10 @@
                     <h3 class="text-lg font-bold tracking-tight text-zinc-900">Tambah Barang Baru</h3>
                     <button type="button" onclick="closeModal('add-item-modal')" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">&times;</button>
                 </div>
-                <form action="{{ route('items.store') }}" method="POST" class="space-y-4">
+                <form action="{{ route('items.store') }}" method="POST" enctype="multipart/form-data" class="max-h-[72vh] space-y-4 overflow-y-auto pr-2">
+                    <label class="block text-sm">Foto barang · JPG, PNG, WebP hingga 2 MB
+                        <input class="block w-full py-2 text-xs" type="file" accept="image/png,image/jpeg,image/webp" name="photo">
+                    </label>
                     @csrf
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kode Barang</label>
@@ -138,7 +141,7 @@
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kategori</label>
-                        <input type="text" name="kategori" required placeholder="Fotografi / Alat Kantor / Buku"
+                        <input type="text" list="category-list" name="kategori" required placeholder="Fotografi / Alat Kantor / Buku"
                                class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -148,8 +151,8 @@
                                    class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Stok Tersedia</label>
-                            <input type="number" name="stok_tersedia" min="0" placeholder="Otomatis"
+                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Otomatis saat disimpan</label>
+                            <input type="number" disabled min="0" placeholder="Otomatis"
                                    class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                     </div>
@@ -168,7 +171,10 @@
                     <h3 class="text-lg font-bold tracking-tight text-zinc-900">Edit Data Barang</h3>
                     <button type="button" onclick="closeModal('edit-item-modal')" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">&times;</button>
                 </div>
-                <form id="edit-item-form" method="POST" class="space-y-4">
+                <form id="edit-item-form" method="POST" enctype="multipart/form-data" class="max-h-[72vh] space-y-4 overflow-y-auto pr-2">
+                    <label class="block text-sm">Foto barang · JPG, PNG, WebP hingga 2 MB
+                        <input class="block w-full py-2 text-xs" type="file" accept="image/png,image/jpeg,image/webp" name="photo">
+                    </label>
                     @csrf
                     @method('PUT')
                     <div>
@@ -183,7 +189,7 @@
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kategori</label>
-                        <input id="edit-category" type="text" name="kategori" required
+                        <input id="edit-category" type="text" list="category-list" name="kategori" required
                                class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -193,8 +199,8 @@
                                    class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Stok Tersedia</label>
-                            <input id="edit-available-stock" type="number" name="stok_tersedia" min="0" required
+                            <label class="mb-1.5 block text-sm font-medium text-zinc-700">Otomatis saat disimpan</label>
+                            <input id="edit-available-stock" type="number" disabled min="0" required
                                    class="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-sm tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                         </div>
                     </div>
@@ -206,6 +212,8 @@
             </div>
         </div>
     @endif
+    <datalist id="category-list">@foreach($categories as $cat)<option value="{{ $cat }}"></option>@endforeach</datalist>
+    {{ $items->links() }}
 @endsection
 
 @push('scripts')

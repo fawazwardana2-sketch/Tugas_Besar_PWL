@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
     public function index(Request $request)
     {
-        if (!Auth::user()->isAdmin()) {
+        if (! Auth::user()->isAdmin()) {
             abort(403, 'Hanya Admin yang dapat mengelola data pengguna.');
         }
 
@@ -32,14 +33,14 @@ class UserController extends Controller
             $query->where('role', $role);
         }
 
-        $users = $query->orderByDesc('role')->orderBy('name')->get();
+        $users = $query->orderByDesc('role')->orderBy('name')->paginate(12)->withQueryString();
 
         return view('users.index', compact('users', 'q', 'role'));
     }
 
     public function updateRole(Request $request, User $user)
     {
-        if (!Auth::user()->isAdmin()) {
+        if (! Auth::user()->isAdmin()) {
             abort(403, 'Hanya Admin yang dapat mengubah peran pengguna.');
         }
 
@@ -53,12 +54,12 @@ class UserController extends Controller
 
         $user->update(['role' => $data['role']]);
 
-        return back()->with('success', "Peran {$user->name} berhasil diubah menjadi " . ucfirst($data['role']) . '.');
+        return back()->with('success', "Peran {$user->name} berhasil diubah menjadi ".ucfirst($data['role']).'.');
     }
 
     public function destroy(User $user)
     {
-        if (!Auth::user()->isAdmin()) {
+        if (! Auth::user()->isAdmin()) {
             abort(403, 'Hanya Admin yang dapat menghapus pengguna.');
         }
 
@@ -66,14 +67,15 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
-        $hasActive = $user->borrowings()->whereIn('status', ['approved', 'borrowed'])->exists();
-        if ($hasActive) {
-            return back()->with('error', "Pengguna {$user->name} masih memiliki peminjaman aktif.");
-        }
+        return DB::transaction(function () use ($user) {
+            $user = User::lockForUpdate()->findOrFail($user->id);
+            if ($user->borrowings()->whereIn('status', ['pending', 'approved', 'borrowed'])->exists()) {
+                return back()->with('error', 'Pengguna masih memiliki pengajuan atau pinjaman aktif.');
+            }
+            $user->tokens()->delete();
+            $user->delete();
 
-        $name = $user->name;
-        $user->delete();
-
-        return back()->with('success', "Akun {$name} berhasil dihapus.");
+            return back()->with('success', "Akun {$user->name} berhasil diarsipkan.");
+        });
     }
 }

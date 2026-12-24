@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Item;
+use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,8 +18,8 @@ class ItemController extends Controller
             $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
                 $q->where('kode_barang', 'like', "%{$search}%")
-                  ->orWhere('nama_barang', 'like', "%{$search}%")
-                  ->orWhere('kategori', 'like', "%{$search}%");
+                    ->orWhere('nama_barang', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%");
             });
         }
 
@@ -25,8 +27,8 @@ class ItemController extends Controller
             $query->where('kategori', $request->string('kategori')->toString());
         }
 
-        $items = $query->latest()->get();
-        $categories = Item::distinct()->orderBy('kategori')->pluck('kategori');
+        $items = $query->latest()->orderByDesc('id')->paginate(12)->withQueryString();
+        $categories = Category::orderBy('name')->pluck('name');
 
         return view('items.index', compact('items', 'categories'));
     }
@@ -37,16 +39,7 @@ class ItemController extends Controller
             return back()->with('error', 'Hanya Admin yang dapat menambahkan barang.');
         }
 
-        $data = $request->validate([
-            'kode_barang' => ['required', 'string', 'max:255', 'unique:items,kode_barang'],
-            'nama_barang' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'max:255'],
-            'stok_total' => ['required', 'integer', 'min:0'],
-            'stok_tersedia' => ['nullable', 'integer', 'min:0', 'lte:stok_total'],
-        ]);
-
-        $data['stok_tersedia'] = $data['stok_tersedia'] ?? $data['stok_total'];
-        Item::create($data);
+        $item = app(InventoryService::class)->save($request);
 
         return back()->with('success', 'Barang berhasil ditambahkan ke katalog.');
     }
@@ -57,15 +50,7 @@ class ItemController extends Controller
             return back()->with('error', 'Hanya Admin yang dapat mengubah data barang.');
         }
 
-        $data = $request->validate([
-            'kode_barang' => ['required', 'string', 'max:255', 'unique:items,kode_barang,' . $item->id],
-            'nama_barang' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'max:255'],
-            'stok_total' => ['required', 'integer', 'min:0'],
-            'stok_tersedia' => ['required', 'integer', 'min:0', 'lte:stok_total'],
-        ]);
-
-        $item->update($data);
+        $item = app(InventoryService::class)->save($request, $item);
 
         return back()->with('success', 'Data barang berhasil diperbarui.');
     }
