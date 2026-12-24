@@ -16,13 +16,31 @@ class Item extends Model
         'stok_total',
         'stok_tersedia',
         'kondisi',
-        'deskripsi',
+        'deskripsi', 'photo', 'stok_rusak', 'stok_hilang',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Item $item) {
+            if ($item->isDirty('kategori')) {
+                $item->category_id = Category::firstOrCreate(['name' => $item->kategori])->id;
+            }
+        });
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 
     protected $appends = ['image_url'];
 
     public function getImageUrlAttribute(): string
     {
+        if ($this->photo) {
+            return route('photo', basename($this->photo));
+        }
+
         return self::resolveImageUrl($this->kode_barang, $this->nama_barang, $this->kategori);
     }
 
