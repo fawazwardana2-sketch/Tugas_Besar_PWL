@@ -121,7 +121,7 @@
                                 ['method' => 'GET', 'dot' => 'bg-zinc-900', 'path' => '/api/v1/borrowings', 'desc' => 'Menampilkan daftar transaksi peminjaman', 'auth' => 'Bearer Token'],
                                 ['method' => 'POST', 'dot' => 'bg-emerald-500', 'path' => '/api/v1/borrowings', 'desc' => 'Membuat pengajuan peminjaman baru', 'auth' => 'Bearer Token'],
                                 ['method' => 'PUT/PATCH', 'dot' => 'bg-amber-500', 'path' => '/api/v1/borrowings/{peminjaman}/status', 'desc' => 'Memperbarui status transaksi peminjaman', 'auth' => 'Bearer Token (Admin)'],
-                                ['method' => 'DELETE', 'dot' => 'bg-rose-500', 'path' => '/api/v1/borrowings/{peminjaman}', 'desc' => 'Membatalkan/menghapus transaksi peminjaman', 'auth' => 'Bearer Token'],
+                                ['method' => 'DELETE', 'dot' => 'bg-rose-500', 'path' => '/api/v1/borrowings/{peminjaman}', 'desc' => 'Membatalkan pengajuan pending milik sendiri atau oleh admin', 'auth' => 'Bearer Token'],
                             ];
                         @endphp
                         @foreach ($endpoints as $ep)

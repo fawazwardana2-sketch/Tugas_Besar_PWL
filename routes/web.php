@@ -26,6 +26,7 @@ Route::get('/about', function () {
 
 // Halaman yang memerlukan login
 Route::middleware('auth')->group(function () {
+    Route::get('/ketersediaan', [PeminjamanController::class, 'availability'])->name('availability');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Profil User

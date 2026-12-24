@@ -55,7 +55,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <p class="mt-1 text-xs text-zinc-500">Barang yang stoknya habis tidak dapat dipilih.</p>
+                        <p class="mt-1 text-xs text-zinc-500"><span id="availability" aria-live="polite">Pilih periode untuk mengecek ketersediaan.</span></p>
                         @error('item_id') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -157,7 +157,7 @@
             let days = 1;
             if (!isNaN(start) && !isNaN(end)) {
                 const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
-                days = diff >= 0 ? Math.max(1, diff) : 1;
+                days = diff >= 0 ? diff + 1 : 1;
             }
             document.getElementById('previewDays').textContent = days + ' hari';
         }
@@ -166,6 +166,35 @@
         qtyInput.addEventListener('input', updatePreview);
         startInput.addEventListener('change', updatePreview);
         endInput.addEventListener('change', updatePreview);
+        let check;
+        async function refreshAvailability(){
+            check?.abort();
+            check = new AbortController();
+            const message=document.getElementById('availability');
+            message.textContent='Memeriksa stok…';
+            const params=new URLSearchParams({borrow_date:startInput.value,due_date:endInput.value});
+            try {
+                const res=await fetch("{{ route('availability') }}?"+params,{signal:check.signal,headers:{Accept:'application/json'}});
+                if(!res.ok) throw new Error();
+                const stocks=await res.json();
+                for(const opt of itemSelect.options){
+                    if(!opt.value) continue;
+                    const stock=stocks[opt.value]??0;
+                    opt.dataset.stock=stock;
+                    opt.disabled=stock<1;
+                    if(opt.disabled && opt.selected) itemSelect.selectedIndex=0;
+                    opt.textContent='['+stock+' tersedia] '+opt.dataset.name+' ('+opt.dataset.code+') — '+opt.dataset.category;
+                }
+                message.textContent='Ketersediaan untuk seluruh periode terpilih.';
+                updatePreview();
+            } catch(error){
+                if(error.name!=='AbortError') message.textContent='Stok belum diperbarui. Periksa tanggal atau muat ulang.';
+            }
+        }
+        startInput.min="{{ today()->toDateString() }}";
+        startInput.addEventListener('change',refreshAvailability);
+        endInput.addEventListener('change',refreshAvailability);
+        refreshAvailability();
         updatePreview();
     })();
 </script>
