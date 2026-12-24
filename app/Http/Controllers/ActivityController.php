@@ -13,6 +13,16 @@ class ActivityController extends Controller
         return Peminjaman::with(['item', 'user', 'pengembalian'])->when(! $request->user()->isAdmin(), fn ($q) => $q->where('user_id', $request->user()->id));
     }
 
+    public function report(Request $request)
+    {
+        $request->validate(['start' => 'sometimes|required|date_format:Y-m-d', 'end' => 'sometimes|required|date_format:Y-m-d|after_or_equal:start']);
+        $start = $request->input('start', today()->startOfMonth()->toDateString());
+        $end = $request->input('end', today()->endOfMonth()->toDateString());
+        $rows = $this->visible($request)->whereBetween('borrow_date', [$start, $end])->orderBy('borrow_date')->get();
+
+        return view('report', compact('rows', 'start', 'end'));
+    }
+
     public function calendar(Request $request)
     {
         $request->validate(['month' => 'nullable|date_format:Y-m']);

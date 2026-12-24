@@ -36,6 +36,26 @@ if (trend) {
 const qr = document.querySelector('[data-qr]');
 if (qr) import('qrcode').then(({default: QRCode}) => QRCode.toCanvas(qr, qr.dataset.qr, {width: 112}));
 
+document.querySelector('#excel')?.addEventListener('click', async function () {
+    this.disabled = true;
+    try {
+        const {default: writeExcelFile} = await import('write-excel-file/browser');
+        const data = Array.from(document.querySelector('#report').rows, (row, i) =>
+            Array.from(row.cells, (cell, j) => {
+                const text = cell.innerText.trim();
+                const numeric = i && [3,8,9,10].includes(j) && /^\d+$/.test(text);
+                return {value: numeric ? Number(text) : text, ...(i ? {} : {fontWeight:'bold'})};
+            })
+        );
+        await writeExcelFile(data, {columns: data[0].map(() => ({width: 21}))}).toFile('EquipLend.xlsx');
+    } catch (error) {
+        console.error(error);
+        alert('Ekspor gagal. Muat ulang laporan dan coba lagi.');
+    } finally {
+        this.disabled = false;
+    }
+});
+
 // Dialog bawaan browser menjaga fokus di dalam dialog dan mendukung tombol Escape.
 document.querySelectorAll('[data-loan-dialog]').forEach(button => {
     const dialog = document.getElementById(button.dataset.loanDialog);

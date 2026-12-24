@@ -37,9 +37,9 @@ button, summary { cursor: pointer; }
 .tools a {color:var(--color-blue-700); font-weight:600}
 .tools .danger {background:#be123c}
 .theme-toggle {background:white; line-height:1}
-
-
-
+.report {font-size:.8rem; width:100%; text-align:left}
+.report :is(th,td) {padding:.65rem; border-bottom:1px solid var(--color-zinc-200)}
+.report th {background:var(--color-zinc-50)}
 form[aria-busy] button {opacity:.55;cursor:wait}
 @media screen {
     .night {
@@ -59,8 +59,9 @@ form[aria-busy] button {opacity:.55;cursor:wait}
     .theme-toggle,footer {display:none!important}
     .panel {border:0;padding:0;box-shadow:none}
     .overflow-x-auto {overflow:visible}
-
-
+    .report {font-size:8pt;table-layout:fixed;overflow-wrap:anywhere}
+    .report :is(th,td) {padding:3px}
+    tr {break-inside:avoid}
 }
 
 @media (max-width: 480px) {

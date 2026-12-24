@@ -19,6 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifikasi', [ActivityController::class, 'notifications'])->name('notifications');
     Route::post('/notifikasi', [ActivityController::class, 'markRead'])->name('notifications.read');
     Route::middleware('can:admin')->group(function () {
+        Route::get('/laporan', [ActivityController::class, 'report'])->name('report');
         Route::get('/kategori', [InventoryController::class, 'index'])->name('categories');
         Route::post('/kategori', [InventoryController::class, 'save'])->name('categories.store');
         Route::put('/kategori/{category}', [InventoryController::class, 'save'])->name('categories.update');
