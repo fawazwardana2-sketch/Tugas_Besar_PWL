@@ -5,14 +5,12 @@ namespace Database\Seeders;
 use App\Models\Item;
 use App\Models\Peminjaman;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Services\LoanService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
@@ -138,10 +136,16 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($transactions as $trx) {
-            Peminjaman::updateOrCreate(
+            $loan = Peminjaman::updateOrCreate(
                 ['transaction_code' => $trx['transaction_code']],
                 $trx
             );
+            if ($loan->status === 'returned') {
+                $loan->pengembalian()->updateOrCreate([], ['baik' => $loan->quantity, 'rusak' => 0, 'hilang' => 0]);
+            }
+        }
+        foreach ($seededItems as $item) {
+            app(LoanService::class)->refreshStock($item);
         }
     }
 }
