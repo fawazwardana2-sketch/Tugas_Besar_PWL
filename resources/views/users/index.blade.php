@@ -22,7 +22,7 @@
                 @endif
             </form>
 
-            <span class="text-xs font-medium text-zinc-500">{{ $users->count() }} pengguna</span>
+            <span class="text-xs font-medium text-zinc-500">{{ $users->total() }} pengguna</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -105,4 +105,5 @@
             </table>
         </div>
     </div>
+    {{ $users->links() }}
 @endsection
