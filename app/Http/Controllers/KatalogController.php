@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use App\Models\Peminjaman;
+use App\Services\LoanService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 class KatalogController extends Controller
 {
@@ -16,6 +19,7 @@ class KatalogController extends Controller
         $borrowDate = trim((string) $request->query('borrow_date', ''));
         $dueDate = trim((string) $request->query('due_date', ''));
 
+        $request->validate(['borrow_date' => 'nullable|required_with:due_date|date_format:Y-m-d|after_or_equal:today', 'due_date' => 'nullable|required_with:borrow_date|date_format:Y-m-d|after_or_equal:borrow_date|before:9999-12-31']);
         $query = Item::query();
 
         if ($q !== '') {
@@ -30,11 +34,26 @@ class KatalogController extends Controller
             $query->where('kategori', $kategori);
         }
 
-        if ($status === 'Tersedia') {
+        if (! $borrowDate && $status === 'Tersedia') {
             $query->where('stok_tersedia', '>', 0);
         }
 
-        $items = $query->orderBy('kategori')->orderBy('nama_barang')->get();
+        $query->orderBy('kategori')->orderBy('nama_barang')->orderBy('id');
+        if ($borrowDate) {
+            // Filter tanggal bergantung pada puncak pemakaian setiap barang.
+            $items = $query->with(['borrowings' => fn ($q) => $q->whereIn('status', LoanService::ACTIVE)])->get();
+            foreach ($items as $item) {
+                $item->stok_tersedia = app(LoanService::class)->available($item, $borrowDate, $dueDate);
+            }
+            if ($status === 'Tersedia') {
+                $items = $items->where('stok_tersedia', '>', 0)->values();
+            }
+            $page = Paginator::resolveCurrentPage();
+            $items = new LengthAwarePaginator($items->forPage($page, 12), $items->count(), 12, $page, ['path' => url('/')]);
+        } else {
+            $items = $query->paginate(12);
+        }
+        $items->withQueryString()->fragment('inventaris');
         $categories = Item::distinct()->orderBy('kategori')->pluck('kategori');
         $totalItems = Item::count();
         $totalAvailable = (int) Item::sum('stok_tersedia');
