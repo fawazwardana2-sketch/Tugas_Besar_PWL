@@ -2,12 +2,26 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+Route::get('/foto/{file}', fn (string $file) => Storage::disk('public')->response('items/'.$file))->where('file', '[a-zA-Z0-9]+\.(jpg|png|jpeg|webp)')->name('photo');
+Route::middleware('auth')->group(function () {
+    Route::get('/ketersediaan', [PeminjamanController::class, 'availability'])->name('availability');
+    Route::middleware('can:admin')->group(function () {
+        Route::get('/kategori', [InventoryController::class, 'index'])->name('categories');
+        Route::post('/kategori', [InventoryController::class, 'save'])->name('categories.store');
+        Route::put('/kategori/{category}', [InventoryController::class, 'save'])->name('categories.update');
+        Route::delete('/kategori/{category}', [InventoryController::class, 'delete'])->name('categories.delete');
+        Route::post('/pemulihan/{item}', [InventoryController::class, 'restore'])->name('restore');
+    });
+});
 
 // Katalog Publik (Landing Page)
 Route::get('/', [KatalogController::class, 'index'])->name('katalog');
@@ -26,7 +40,6 @@ Route::get('/about', function () {
 
 // Halaman yang memerlukan login
 Route::middleware('auth')->group(function () {
-    Route::get('/ketersediaan', [PeminjamanController::class, 'availability'])->name('availability');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Profil User

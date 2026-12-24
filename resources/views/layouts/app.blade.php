@@ -55,6 +55,13 @@
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />',
             ],
         ];
+        $extra=[
+            'categories'=>['Kategori & kondisi','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+        ];
+        foreach($extra as $route=>[$label,$path]){
+            if(!auth()->user()->isAdmin() && in_array($route,['categories','report'])) continue;
+            array_splice($navItems,3,0,[['route'=>$route,'label'=>$label,'active'=>request()->routeIs($route),'icon'=>'<path stroke-width="1.7" stroke-linejoin="round" d="'.$path.'"/>']]);
+        }
     @endphp
 
     <div class="flex min-h-full">
