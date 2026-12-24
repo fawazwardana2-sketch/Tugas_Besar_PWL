@@ -15,3 +15,23 @@ document.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => {
     document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute('aria-busy'));
 });
+
+const qr = document.querySelector('[data-qr]');
+if (qr) import('qrcode').then(({default: QRCode}) => QRCode.toCanvas(qr, qr.dataset.qr, {width: 112}));
+
+// Dialog bawaan browser menjaga fokus di dalam dialog dan mendukung tombol Escape.
+document.querySelectorAll('[data-loan-dialog]').forEach(button => {
+    const dialog = document.getElementById(button.dataset.loanDialog);
+    const form = dialog.querySelector('form');
+    const reason = form.elements.alasan;
+
+    button.addEventListener('click', () => {
+        form.reset();
+        reason?.setCustomValidity('');
+        dialog.showModal();
+    });
+    dialog.querySelector('[data-close-loan]').addEventListener('click', () => dialog.close());
+    reason?.addEventListener('input', () => {
+        reason.setCustomValidity(reason.value.trim() ? '' : 'Tuliskan alasan terlebih dahulu.');
+    });
+});

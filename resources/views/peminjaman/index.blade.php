@@ -34,7 +34,7 @@
                            class="min-w-[200px] flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-sm text-zinc-800 placeholder-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/15">
                     <select name="status" class="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/15">
                         <option value="">Semua Status</option>
-                        <option value="pending" @selected(request('status') === 'pending')>Pending</option>
+                        <option value="pending" @selected(request('status') === 'pending')>Menunggu</option>
                         <option value="approved" @selected(request('status') === 'approved')>Disetujui</option>
                         <option value="borrowed" @selected(request('status') === 'borrowed')>Dipinjam</option>
                         <option value="overdue" @selected(request('status') === 'overdue')>Terlambat</option>
@@ -56,8 +56,8 @@
                 </a>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-zinc-100 text-left text-sm">
+            <div class="loan-list overflow-x-auto">
+                <table class="loan-table min-w-full divide-y divide-zinc-100 text-left text-sm">
                     <thead class="bg-zinc-50/80 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                         <tr>
                             <th class="px-5 py-3">Kode TRX</th>
@@ -81,7 +81,7 @@
                                     default => 'bg-amber-500',
                                 };
                                 $statusLabel = $isOverdue ? 'Terlambat' : match ($trx->status) {
-                                    'pending' => 'Pending',
+                                    'pending' => 'Menunggu',
                                     'approved' => 'Disetujui',
                                     'borrowed' => 'Dipinjam',
                                     'returned' => 'Dikembalikan',
@@ -89,70 +89,32 @@
                                     default => ucfirst($trx->status),
                                 };
                             @endphp
-                            <tr class="transition hover:bg-zinc-50/70">
-                                <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-zinc-600">{{ $trx->transaction_code }}</td>
-                                <td class="px-5 py-3.5">
+                            <tr class="loan-row transition hover:bg-zinc-50/70">
+                                <td class="loan-code whitespace-nowrap px-5 py-3.5 font-mono text-xs font-bold text-zinc-600">{{ $trx->transaction_code }}</td>
+                                <td class="loan-user px-5 py-3.5">
                                     <p class="font-semibold text-zinc-900">{{ $trx->user?->name ?? '-' }}</p>
-                                    <p class="text-[11px] text-zinc-500">{{ $trx->user?->email ?? '-' }}</p>
+                                    <p class="loan-email text-[11px] text-zinc-500">{{ $trx->user?->email ?? '-' }}</p>
                                 </td>
-                                <td class="px-5 py-3.5">
+                                <td class="loan-item px-5 py-3.5">
                                     <p class="font-semibold text-zinc-900">{{ $trx->item?->nama_barang ?? '-' }}</p>
                                     <p class="text-[11px] text-zinc-500">{{ $trx->item?->kategori ?? '-' }}</p>
                                 </td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-zinc-600">
+                                <td class="loan-period whitespace-nowrap px-5 py-3.5 text-xs tabular-nums text-zinc-600">
                                     <div>{{ $trx->borrow_date?->format('d/m/Y') }}</div>
-                                    <div class="{{ $isOverdue ? 'font-semibold text-rose-600' : 'text-zinc-400' }}">s/d {{ $trx->due_date?->format('d/m/Y') }}</div>
+                                    <div class="{{ $isOverdue ? 'font-semibold text-rose-600' : 'text-zinc-500' }}">s/d {{ $trx->due_date?->format('d/m/Y') }}</div>
                                 </td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-center font-semibold tabular-nums text-zinc-700">{{ $trx->quantity }} unit</td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-center">
+                                <td class="loan-quantity whitespace-nowrap px-5 py-3.5 text-center font-semibold tabular-nums text-zinc-700">{{ $trx->quantity }} unit</td>
+                                <td class="loan-status whitespace-nowrap px-5 py-3.5 text-center">
                                     <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
                                         <span class="h-1.5 w-1.5 rounded-full {{ $dotClass }}"></span>
                                         {{ $statusLabel }}
                                     </span>
-                                    @if ($trx->status === 'returned' && $trx->return_condition)
-                                        <span class="mt-1 block text-[11px] text-zinc-500">{{ ucfirst($trx->return_condition) }}</span>
+                                    @if ($trx->status === 'returned' && $trx->pengembalian)
+                                        <span class="mt-1 block text-[11px] text-zinc-500">{{ $trx->return_condition ? ucfirst($trx->return_condition) : 'Campuran' }}</span>
                                     @endif
                                 </td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-right">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        @if ($trx->status === 'pending')
-                                            <form action="{{ route('peminjaman.status', $trx) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="approved">
-                                                <button type="submit" class="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800">Setujui</button>
-                                            </form>
-                                            <form action="{{ route('peminjaman.status', $trx) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="rejected">
-                                                <button type="submit" class="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200">Tolak</button>
-                                            </form>
-                                        @elseif ($trx->status === 'approved')
-                                            <form action="{{ route('peminjaman.status', $trx) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="borrowed">
-                                                <button type="submit" class="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800">Serahkan</button>
-                                            </form>
-                                        @elseif ($trx->status === 'borrowed')
-                                            <button type="button" onclick="openReturnModal({{ $trx->id }}, '{{ $trx->transaction_code }}')"
-                                                    class="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
-                                                Kembalikan
-                                            </button>
-                                        @endif
-
-                                        <a href="{{ route('peminjaman.show', $trx) }}" class="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200">Bukti</a>
-
-                                        @if (!in_array($trx->status, ['approved', 'borrowed']))
-                                            <form action="{{ route('peminjaman.destroy', $trx) }}" method="POST"
-                                                  onsubmit="return confirm('Hapus transaksi {{ $trx->transaction_code }}?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">Hapus</button>
-                                            </form>
-                                        @endif
-                                    </div>
+                                <td class="loan-action-cell px-5 py-3.5">
+                                    @include('peminjaman.actions', ['loan' => $trx, 'inTable' => true])
                                 </td>
                             </tr>
                         @empty
@@ -167,37 +129,10 @@
             </div>
 
             <div class="border-t border-zinc-100 bg-zinc-50/50 px-6 py-3 text-xs text-zinc-500">
-                Menampilkan {{ $borrowings->count() }} transaksi
+                Menampilkan {{ $borrowings->count() }} dari {{ $borrowings->total() }} transaksi
             </div>
         </div>
 
-        <!-- Modal Catat Pengembalian -->
-        <div id="return-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-            <div class="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
-                <div class="mb-4 flex items-center justify-between">
-                    <h3 class="text-lg font-bold tracking-tight text-zinc-900">Catat Pengembalian</h3>
-                    <button type="button" onclick="closeModal('return-modal')" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900">&times;</button>
-                </div>
-                <p class="mb-4 text-xs text-zinc-500">Konfirmasi pengembalian untuk transaksi <code id="return-trx-code" class="font-mono font-semibold text-zinc-900"></code>.</p>
-                <form id="return-form" method="POST" class="space-y-4">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="returned">
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium text-zinc-700">Kondisi Barang Saat Dikembalikan</label>
-                        <select name="return_condition" required class="w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
-                            <option value="baik">Baik / Normal</option>
-                            <option value="rusak">Rusak</option>
-                            <option value="hilang">Hilang</option>
-                        </select>
-                    </div>
-                    <div class="flex justify-end gap-2 border-t border-zinc-100 pt-4">
-                        <button type="button" onclick="closeModal('return-modal')" class="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Batal</button>
-                        <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Konfirmasi Kembali</button>
-                    </div>
-                </form>
-            </div>
-        </div>
     @else
         <!-- Halaman Peminjaman Saya (Peminjam inside layouts.guest) -->
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -239,6 +174,7 @@
                     'borrowed' => 'Dipinjam',
                     'overdue' => 'Terlambat',
                     'returned' => 'Dikembalikan',
+                    'rejected' => 'Ditolak',
                 ];
             @endphp
             <div class="mb-6 flex flex-wrap items-center gap-2">
@@ -323,7 +259,7 @@
                                     @else
                                         <span class="text-xs text-zinc-400">
                                             @if ($trx->return_condition)
-                                                Kondisi: {{ ucfirst($trx->return_condition) }}
+                                                Kondisi: {{ $trx->return_condition ? ucfirst($trx->return_condition) : 'Campuran' }}
                                             @else
                                                 &nbsp;
                                             @endif
@@ -341,20 +277,5 @@
             @endif
         </div>
     @endif
+    <div class="mx-auto mt-4 max-w-7xl px-4">{{ $borrowings->links() }}</div>
 @endsection
-
-@push('scripts')
-<script>
-    function openModal(id) {
-        document.getElementById(id)?.classList.remove('hidden');
-    }
-    function closeModal(id) {
-        document.getElementById(id)?.classList.add('hidden');
-    }
-    function openReturnModal(id, code) {
-        document.getElementById('return-form').action = '/peminjaman/' + id + '/status';
-        document.getElementById('return-trx-code').textContent = code;
-        openModal('return-modal');
-    }
-</script>
-@endpush

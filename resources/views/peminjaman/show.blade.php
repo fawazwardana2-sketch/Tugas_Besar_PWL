@@ -23,7 +23,7 @@
             default => ucfirst($peminjaman->status),
         };
         $days = ($peminjaman->borrow_date && $peminjaman->due_date)
-            ? max(1, $peminjaman->borrow_date->diffInDays($peminjaman->due_date))
+            ? max(1, $peminjaman->borrow_date->diffInDays($peminjaman->due_date) + 1)
             : 1;
 
         $docTitle = match ($peminjaman->status) {
@@ -90,7 +90,7 @@
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Informasi Pengembalian</p>
                     <p class="mt-2 text-xs text-zinc-600">Tenggat: <span class="font-mono font-semibold {{ $isOverdue ? 'text-rose-600' : 'text-zinc-900' }}">{{ $peminjaman->due_date?->format('d/m/Y') ?? '-' }}</span></p>
                     <p class="mt-1 text-xs text-zinc-600">Tgl Kembali: <span class="font-mono font-medium text-zinc-900">{{ $returnDateText }}</span></p>
-                    <p class="mt-1 text-xs text-zinc-600">Kondisi Kembali: <span class="font-medium text-zinc-900">{{ $peminjaman->return_condition ? ucfirst($peminjaman->return_condition) : '-' }}</span></p>
+                    <p class="mt-1 text-xs text-zinc-600">Kondisi Kembali: <span class="font-medium text-zinc-900">{{ $peminjaman->pengembalian ? 'Baik '.$peminjaman->pengembalian->baik.' · Rusak '.$peminjaman->pengembalian->rusak.' · Hilang '.$peminjaman->pengembalian->hilang : '–' }}</span></p>
                 </div>
             </div>
 
@@ -147,50 +147,25 @@
                 </div>
             @endif
 
+            @if($peminjaman->alasan)<p class="mt-3 text-sm text-rose-700">Alasan penolakan · {{ $peminjaman->alasan }}</p>@endif
+            @if($canPrint)
+                <div class="mt-4 flex items-center gap-3 text-xs">
+                    <canvas data-qr="{{ route('peminjaman.show',$peminjaman) }}" aria-label="Kode QR nota"></canvas>
+                    Pindai untuk membuka nota · Login diperlukan
+                </div>
+            @endif
             <div class="no-print mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-5">
                 <a href="{{ route('peminjaman.index') }}" class="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">&larr; Kembali</a>
 
                 <div class="flex flex-wrap items-center gap-2">
                     @if ($canPrint)
                         <button type="button" onclick="window.print()" class="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50">
-                            Cetak Nota
+                            Cetak Nota / PDF
                         </button>
                     @endif
 
                     @if (auth()->user()->isAdmin())
-                        @if ($peminjaman->status === 'pending')
-                            <form action="{{ route('peminjaman.status', $peminjaman) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Setujui</button>
-                            </form>
-                            <form action="{{ route('peminjaman.status', $peminjaman) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="rejected">
-                                <button type="submit" class="rounded-lg bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-200">Tolak</button>
-                            </form>
-                        @elseif ($peminjaman->status === 'approved')
-                            <form action="{{ route('peminjaman.status', $peminjaman) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="borrowed">
-                                <button type="submit" class="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800">Serahkan Barang</button>
-                            </form>
-                        @elseif ($peminjaman->status === 'borrowed')
-                            <form action="{{ route('peminjaman.status', $peminjaman) }}" method="POST" class="inline-flex items-center gap-2">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="returned">
-                                <select name="return_condition" class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none">
-                                    <option value="baik">Baik</option>
-                                    <option value="rusak">Rusak</option>
-                                    <option value="hilang">Hilang</option>
-                                </select>
-                                <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Konfirmasi Kembali</button>
-                            </form>
-                        @endif
+                        @include('peminjaman.actions', ['loan' => $peminjaman, 'inTable' => false])
                     @elseif ($peminjaman->status === 'pending')
                         <form action="{{ route('peminjaman.destroy', $peminjaman) }}" method="POST"
                               onsubmit="return confirm('Batalkan pengajuan {{ $peminjaman->transaction_code }}?')">
